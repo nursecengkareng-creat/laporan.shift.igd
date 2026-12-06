@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGD Smart Dashboard - Laporan Shift & Ruangan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg:#eef3f9; --surface:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+      --blue:#0284c7; --blue-soft:#e0f2fe; --indigo:#4f46e5; --indigo-soft:#e0e7ff;
+      --emerald:#059669; --emerald-soft:#d1fae5; --teal:#0d9488; --teal-soft:#ccfbf1;
+      --amber:#d97706; --amber-soft:#fef3c7; --orange:#ea580c; --orange-soft:#ffedd5;
+      --rose:#e11d48; --rose-soft:#ffe4e6; --purple:#7c3aed; --purple-soft:#ede9fe;
+      --pink:#db2777; --pink-soft:#fce7f3;
+      --radius:16px; --shadow:0 4px 20px rgba(15,23,42,.06);
+    }
+    * { box-sizing:border-box; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:116px; }
+    .hidden { display:none !important; }
+
+    /* Top Progress Bar */
+    .top-progress { position:fixed; top:0; left:0; right:0; height:4px; z-index:4000; background:rgba(56,189,248,.25); overflow:hidden; display:none; }
+    .top-progress.show { display:block; }
+    .top-progress::after { content:''; position:absolute; left:-40%; top:0; bottom:0; width:40%; background:linear-gradient(90deg,#38bdf8,#4ade80,#fbbf24); animation:progMove 1s ease-in-out infinite; }
+    @keyframes progMove { from{left:-40%} to{left:100%} }
+
+    /* Header */
+    .hero-header { background:linear-gradient(135deg,#0f172a 0%,#0369a1 55%,#0d9488 100%); color:#fff; padding:18px 22px 26px; position:relative; overflow:hidden; box-shadow:0 8px 24px rgba(3,105,161,.22); }
+    .hero-header::after { content:'\f21e'; font-family:'Font Awesome 6 Free'; font-weight:900; position:absolute; right:24px; top:-12px; font-size:130px; opacity:.07; pointer-events:none; }
+    .header-inner { max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .brand-icon { width:50px; height:50px; border-radius:14px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; font-size:23px; color:#38bdf8; }
+    .brand h1 { margin:0; font-size:20px; font-weight:800; letter-spacing:-.3px; }
+    .brand p { margin:3px 0 0; font-size:12.5px; color:#bae6fd; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .pulse-dot { width:8px; height:8px; background:#4ade80; border-radius:50%; display:inline-block; box-shadow:0 0 0 4px rgba(74,222,128,.25); transition:.3s; }
+    .pulse-dot.warn { background:#fbbf24; box-shadow:0 0 0 4px rgba(251,191,36,.28); }
+    .pulse-dot.off { background:#94a3b8; box-shadow:none; }
+    .header-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; z-index:2; }
+    .live-clock { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); padding:8px 13px; border-radius:12px; font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .sheet-selector-box { display:flex; align-items:center; gap:8px; background:#fff; color:var(--text); padding:6px 12px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.12); }
+    .sheet-selector-box i { color:var(--emerald); font-size:16px; }
+    .sheet-selector-box select { border:none; outline:none; font-weight:700; font-size:13.5px; color:var(--text); background:transparent; cursor:pointer; }
+    .btn-header-action { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28); padding:8px 12px; border-radius:12px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:.2s; }
+    .btn-header-action:hover { background:rgba(255,255,255,.26); }
+    .btn-add-month { background:linear-gradient(135deg,#10b981,#059669); border-color:rgba(255,255,255,.35); box-shadow:0 3px 10px rgba(16,185,129,.35); }
+    .btn-autosync-on { background:rgba(16,185,129,.28); border-color:rgba(110,231,183,.55); color:#ecfdf5; }
+    .btn-autosync-off { background:rgba(148,163,184,.25); border-color:rgba(203,213,225,.35); color:#e2e8f0; }
+
+    /* Setup Banner */
+    .setup-banner { background:linear-gradient(90deg,#fef3c7,#fffbeb); border:1.5px solid #fcd34d; color:#92400e; padding:12px 16px; border-radius:14px; margin-bottom:16px; display:none; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:13px; box-shadow:var(--shadow); }
+    .setup-banner.show { display:flex; }
+
+    /* Layout & Tabs */
+    .container { max-width:1280px; margin:-14px auto 0; padding:0 16px; position:relative; z-index:5; }
+    .nav-tabs { display:flex; gap:10px; background:var(--surface); padding:8px; border-radius:16px; box-shadow:var(--shadow); margin-bottom:18px; overflow-x:auto; border:1px solid var(--border); }
+    .tab-btn { flex:1; min-width:155px; padding:12px 16px; border:none; border-radius:12px; background:transparent; color:var(--muted); font-weight:700; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:.2s; }
+    .tab-btn:hover { background:#f1f5f9; color:var(--text); }
+    .tab-btn.active { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; box-shadow:0 4px 12px rgba(37,99,235,.3); }
+
+    /* Cards & Grids */
+    .card { background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); border:1px solid var(--border); margin-bottom:18px; }
+    .card-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; padding-bottom:12px; border-bottom:1.5px solid #f1f5f9; }
+    .card-title { margin:0; font-size:16px; font-weight:800; display:flex; align-items:center; gap:10px; color:var(--text); }
+    .title-icon { width:36px; height:36px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:14px; margin-bottom:18px; }
+    .kpi-card { background:var(--surface); border-radius:var(--radius); padding:16px 18px; box-shadow:var(--shadow); border:1px solid var(--border); position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; }
+    .kpi-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--accent,var(--blue)); }
+    .kpi-icon { width:48px; height:48px; border-radius:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:20px; background:var(--accent-soft,var(--blue-soft)); color:var(--accent,var(--blue)); }
+    .kpi-label { font-size:12px; font-weight:600; color:var(--muted); }
+    .kpi-val { font-size:24px; font-weight:800; line-height:1.2; margin-top:2px; }
+    .kpi-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    .charts-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:18px; margin-bottom:18px; }
+    .col-8 { grid-column:span 8; } .col-7 { grid-column:span 7; } .col-5 { grid-column:span 5; } .col-4 { grid-column:span 4; }
+    @media (max-width:960px) { .col-8,.col-7,.col-5,.col-4 { grid-column:span 12; } }
+    .chart-box { position:relative; height:290px; width:100%; }
+
+    /* Toolbar, Shift Pills & Live Strip */
+    .shift-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+    .date-picker-group { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .styled-select,.styled-input { padding:10px 14px; border:1.5px solid var(--border); border-radius:12px; font-weight:700; font-size:13.5px; color:var(--text); background:#f8fafc; }
+    .styled-select { cursor:pointer; }
+    .styled-select:focus,.styled-input:focus { outline:none; border-color:var(--blue); background:#fff; }
+    .date-full-badge { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:10px; background:var(--blue-soft); color:#0369a1; font-size:12.5px; font-weight:800; }
+
+    .shift-pills { display:flex; gap:8px; flex-wrap:wrap; }
+    .shift-pill { padding:10px 16px; border-radius:12px; border:2px solid var(--border); background:#fff; font-weight:700; font-size:13.5px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:.2s; color:var(--muted); }
+    .shift-pill[data-shift="P"].active { background:#fffbeb; border-color:#f59e0b; color:#b45309; }
+    .shift-pill[data-shift="S"].active { background:#fff7ed; border-color:#f97316; color:#c2410c; }
+    .shift-pill[data-shift="M"].active { background:#eef2ff; border-color:#4f46e5; color:#3730a3; }
+
+    .handover-banner { margin-top:14px; padding:12px 16px; border-radius:12px; background:linear-gradient(90deg,#e0f2fe,#f0f9ff); border:1px solid #7dd3fc; display:none; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:13px; color:#0369a1; }
+    .handover-banner.show { display:flex; }
+
+    .remote-banner { margin-top:12px; padding:12px 16px; border-radius:12px; background:linear-gradient(90deg,#fef3c7,#fffbeb); border:1.5px solid #f59e0b; display:none; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:13px; color:#92400e; }
+    .remote-banner.show { display:flex; }
+
+    .live-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:12px; margin-bottom:16px; }
+    .live-pill { padding:14px 16px; border-radius:14px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 4px 14px rgba(0,0,0,.1); }
+    .live-pill .lp-lbl { font-size:11.5px; opacity:.92; font-weight:600; }
+    .live-pill .lp-val { font-size:24px; font-weight:800; line-height:1.15; margin-top:2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .live-pill .lp-tag { font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:20px; background:rgba(255,255,255,.24); }
+    .live-pill i { font-size:26px; opacity:.85; }
+    .lp-in { background:linear-gradient(135deg,#0284c7,#38bdf8); }
+    .lp-out { background:linear-gradient(135deg,#0d9488,#2dd4bf); }
+    .lp-sisa { background:linear-gradient(135deg,#7c3aed,#a855f7); }
+    .lp-room { background:linear-gradient(135deg,#059669,#10b981); }
+    .lp-sisa.danger,.lp-room.danger { background:linear-gradient(135deg,#dc2626,#f43f5e); }
+
+    .alert-box { padding:13px 16px; border-radius:12px; margin-bottom:16px; font-size:13px; font-weight:600; display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .alert-box .alert-content { display:flex; align-items:center; gap:10px; flex:1; min-width:220px; }
+    .alert-box.error { display:flex; background:#ffe4e6; color:#be123c; border:1.5px solid #fda4af; }
+    .alert-box.warn { display:flex; background:#fef3c7; color:#92400e; border:1.5px solid #fcd34d; }
+    .alert-box.success { display:flex; background:#d1fae5; color:#065f46; border:1.5px solid #6ee7b7; }
+
+    /* Input Tiles */
+    .cat-label { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:16px 0 10px; display:flex; align-items:center; gap:8px; }
+    .cat-label:first-of-type { margin-top:4px; }
+    .cat-dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .tile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:12px; }
+    .text-tile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+    .input-tile { background:#f8fafc; border:1.5px solid var(--border); border-radius:14px; padding:12px; border-top:4px solid var(--tile-color,var(--blue)); display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .input-tile:focus-within { background:#fff; border-color:var(--tile-color,var(--blue)); box-shadow:0 4px 14px rgba(15,23,42,.08); }
+    .input-tile.field-missing { border-color:#fda4af; border-top-color:var(--rose); background:#fff1f2; }
+    .input-tile.field-valid { border-color:#86efac; border-top-color:var(--emerald); }
+    .req-pill { display:inline-block; margin-left:5px; padding:1px 6px; border-radius:6px; background:#ffe4e6; color:#be123c; font-size:9.5px; font-weight:800; }
+    .tile-top { display:flex; align-items:center; gap:10px; }
+    .tile-icon { width:34px; height:34px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:15px; background:var(--tile-soft,var(--blue-soft)); color:var(--tile-color,var(--blue)); }
+    .tile-meta label { display:block; font-size:12.5px; font-weight:800; line-height:1.2; cursor:pointer; }
+    .tile-meta span { display:block; font-size:10.5px; color:var(--muted); margin-top:1px; }
+    .tile-text-input { width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; font-size:13.5px; font-weight:700; color:var(--text); outline:none; }
+    .tile-text-input:focus { border-color:var(--tile-color,var(--blue)); }
+    .stepper { display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:3px; }
+    .step-btn { width:32px; height:32px; border:none; border-radius:8px; font-size:14px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .step-minus { background:#f1f5f9; color:#475569; }
+    .step-plus { background:var(--tile-soft,var(--blue-soft)); color:var(--tile-color,var(--blue)); }
+    .stepper input { width:100%; border:none; outline:none; text-align:center; font-size:16px; font-weight:800; color:var(--text); background:transparent; -moz-appearance:textfield; }
+    .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+
+    /* Buttons */
+    .btn { padding:10px 16px; border:none; border-radius:11px; font-size:13.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:.15s; }
+    .btn:disabled { opacity:.55; cursor:not-allowed; filter:grayscale(.4); }
+    .btn-primary { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; }
+    .btn-success { background:linear-gradient(135deg,#059669,#10b981); color:#fff; }
+    .btn-wa { background:linear-gradient(135deg,#16a34a,#22c55e); color:#fff; }
+    .btn-soft { background:#f1f5f9; color:#334155; }
+    .btn-amber { background:#fef3c7; color:#b45309; }
+    .btn-purple { background:#ede9fe; color:#6d28d9; }
+    .btn-rose-soft { background:#ffe4e6; color:#be123c; }
+    .btn-sm { padding:7px 12px; font-size:12px; border-radius:9px; }
+
+    /* Sticky Action Bar */
+    .sticky-action-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,.97); border-top:1px solid var(--border); padding:12px 20px; z-index:900; box-shadow:0 -4px 20px rgba(15,23,42,.08); }
+    .sticky-inner { max-width:1280px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .sticky-left { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .save-status { font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:7px; color:var(--muted); }
+    .save-status.dirty { color:var(--amber); } .save-status.saved { color:var(--emerald); }
+    .balance-chip { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:800; }
+    .balance-chip.ok { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+    .balance-chip.mismatch { background:#ffe4e6; color:#be123c; border:1px solid #fda4af; }
+    .balance-chip.clickable { cursor:pointer; }
+
+    /* Rekap, Tables & Badges */
+    .rekap-filter-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; background:#f8fafc; padding:14px 16px; border-radius:14px; border:1px solid var(--border); margin-bottom:16px; }
+    .rekap-filter-left { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .rekap-mini-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+    .mini-stat { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:11px 14px; border-left:4px solid var(--ms-color,var(--blue)); }
+    .ms-lbl { font-size:11px; font-weight:700; color:var(--muted); }
+    .ms-val { font-size:20px; font-weight:800; margin-top:2px; }
+    .ms-sub { font-size:10.5px; font-weight:600; color:var(--muted); margin-top:3px; }
+
+    .ppja-info-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(90deg,#f5f3ff,#ecfeff); border:1px solid #c4b5fd; border-radius:12px; padding:10px 14px; margin-bottom:12px; font-size:12px; color:#4c1d95; }
+    .ppja-sync-feedback { display:none; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-size:12.5px; font-weight:700; align-items:center; gap:8px; }
+    .ppja-sync-feedback.ok { display:flex; background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+    .ppja-sync-feedback.err { display:flex; background:#ffe4e6; color:#be123c; border:1px solid #fda4af; }
+    .mini-bar-wrap { display:flex; flex-direction:column; gap:4px; min-width:145px; text-align:left; }
+    .mini-bar-top { display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; gap:8px; }
+    .mini-bar-track { height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+    .mini-bar-fill { height:100%; border-radius:99px; }
+    .metric-summary-txt { font-size:11.5px; font-weight:700; margin-top:2px; }
+
+    .table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; background:#fff; }
+    th { background:#f8fafc; color:#334155; font-weight:800; padding:11px 9px; border-bottom:2px solid var(--border); white-space:nowrap; text-align:center; }
+    td { padding:10px 8px; border-bottom:1px solid #f1f5f9; text-align:center; vertical-align:middle; }
+    tbody tr:hover { background:#f8fafc; }
+    tr.total-row td { background:#ecfdf5 !important; font-weight:800; color:#065f46; border-top:2px solid #a7f3d0; }
+
+    .badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11.5px; font-weight:800; white-space:nowrap; }
+    .badge-P { background:#fef3c7; color:#b45309; } .badge-S { background:#ffedd5; color:#c2410c; } .badge-M { background:#e0e7ff; color:#3730a3; }
+    .badge-sisa { background:#ede9fe; color:#6d28d9; } .badge-ppja { background:#f3e8ff; color:#6b21a8; font-weight:700; }
+    .badge-room-ok { background:#d1fae5; color:#065f46; } .badge-room-warn { background:#ffe4e6; color:#be123c; }
+    .room-tags-cell { display:flex; flex-wrap:wrap; gap:5px; justify-content:flex-start; min-width:210px; text-align:left; }
+    .room-tag { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:8px; font-size:11px; font-weight:700; background:var(--rt-soft,#f1f5f9); color:var(--rt-color,#334155); border:1px solid rgba(15,23,42,.06); white-space:nowrap; }
+
+    /* Modals & Toast */
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:3000; display:none; align-items:center; justify-content:center; padding:16px; }
+    .modal-backdrop.show { display:flex; }
+    .modal-card { background:#fff; border-radius:18px; width:100%; max-width:500px; box-shadow:0 20px 50px rgba(15,23,42,.25); overflow:hidden; }
+    .modal-header { background:linear-gradient(135deg,#0369a1,#0d9488); color:#fff; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; }
+    .modal-header h3 { margin:0; font-size:16px; font-weight:800; display:flex; align-items:center; gap:9px; }
+    .modal-close { background:rgba(255,255,255,.2); border:none; color:#fff; width:32px; height:32px; border-radius:10px; cursor:pointer; font-size:15px; }
+    .modal-body { padding:20px; display:flex; flex-direction:column; gap:14px; }
+    .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-group label { display:block; font-size:12px; font-weight:800; color:var(--muted); margin-bottom:6px; }
+    .form-group select,.form-group input { width:100%; }
+    .form-hint { font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.4; }
+    .modal-info { background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; padding:11px 13px; border-radius:12px; font-size:12px; line-height:1.45; display:flex; gap:9px; align-items:flex-start; }
+    .modal-footer { padding:14px 20px; background:#f8fafc; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .api-test-result { display:none; padding:10px 12px; border-radius:10px; font-size:12px; font-weight:700; line-height:1.4; }
+    .api-test-result.ok { display:block; background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+    .api-test-result.err { display:block; background:#ffe4e6; color:#be123c; border:1px solid #fda4af; }
+
+    .toast { position:fixed; top:18px; right:18px; padding:13px 18px; border-radius:12px; color:#fff; font-weight:700; font-size:13px; z-index:3500; display:none; align-items:center; gap:10px; box-shadow:0 10px 25px rgba(15,23,42,.22); max-width:440px; }
+    .toast.show { display:flex; }
+    .toast.success { background:#059669; } .toast.error { background:#e11d48; } .toast.info { background:#0284c7; }
+
+    @media print {
+      .hero-header,.nav-tabs,.sticky-action-bar,.rekap-filter-bar,.no-print,.modal-backdrop,.setup-banner { display:none !important; }
+      body { background:#fff; padding:0; }
+      .card { box-shadow:none; border:1px solid #ddd; padding:12px; break-inside:avoid; }
+      table { font-size:10.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="topProgress" class="top-progress"></div>
+<div id="toast" class="toast"></div>
+<datalist id="ppjaSuggestions"></datalist>
+
+<!-- MODAL PENGATURAN KONEKSI SPREADSHEET 2 ARAH -->
+<div id="modalApiConfig" class="modal-backdrop" onclick="if(event.target===this) closeApiConfigModal()">
+  <div class="modal-card">
+    <div class="modal-header" style="background:linear-gradient(135deg,#0f172a,#0369a1);">
+      <h3><i class="fa-solid fa-plug-circle-bolt"></i> Koneksi Spreadsheet 2 Arah</h3>
+      <button class="modal-close" onclick="closeApiConfigModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="cfgApiUrl">URL Web App Google Apps Script (berakhiran /exec)</label>
+        <input type="url" id="cfgApiUrl" class="styled-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+        <div class="form-hint">Didapat dari Google Sheets → <strong>Ekstensi → Apps Script → Deploy → Web app</strong> (akses: <em>Siapa saja / Anyone</em>).</div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="cfgSyncInterval">Interval Auto-Sync 2 Arah</label>
+          <select id="cfgSyncInterval" class="styled-select">
+            <option value="5000">Setiap 5 detik (Cepat)</option>
+            <option value="10000">Setiap 10 detik (Rekomendasi)</option>
+            <option value="15000">Setiap 15 detik</option>
+            <option value="30000">Setiap 30 detik (Hemat Kuota)</option>
+            <option value="0">Manual Saja (Mati)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cfgApiToken">Token Keamanan (Opsional)</label>
+          <input type="text" id="cfgApiToken" class="styled-input" placeholder="Kosongkan jika tidak dipakai">
+        </div>
+      </div>
+      <div id="apiTestResult" class="api-test-result"></div>
+      <div class="modal-info">
+        <i class="fa-solid fa-arrows-rotate" style="font-size:16px;margin-top:2px;"></i>
+        <div><strong>Tips Deploy Permanen:</strong> Setelah berhasil dites, tempel URL ini ke variabel <code>DEFAULT_GAS_API_URL</code> di bagian atas <code>index.html</code> lalu push ke GitHub, agar semua perawat yang membuka link Vercel langsung terhubung otomatis!</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-soft btn-sm" onclick="closeApiConfigModal()">Batal</button>
+      <button class="btn btn-amber btn-sm" id="btnTestApi" onclick="testApiConnection()"><i class="fa-solid fa-vial"></i> Tes Koneksi</button>
+      <button class="btn btn-success" onclick="saveApiConfig()"><i class="fa-solid fa-check"></i> Simpan &amp; Sinkronkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH BULAN BARU -->
+<div id="modalAddMonth" class="modal-backdrop" onclick="if(event.target===this) closeAddMonthModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-calendar-plus"></i> Tambah Sheet Bulan Baru</h3>
+      <button class="modal-close" onclick="closeAddMonthModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row-2">
+        <div class="form-group"><label>Pilih Bulan</label><select id="newMonthIdx" class="styled-select" onchange="updateNewSheetPreview()"></select></div>
+        <div class="form-group"><label>Tahun</label><input type="number" id="newMonthYear" class="styled-input" min="2024" max="2040" oninput="updateNewSheetPreview()"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Bahasa Nama Sheet</label>
+          <select id="newMonthLang" class="styled-select" onchange="updateNewSheetPreview()">
+            <option value="EN">Inggris (JANUARY 2027)</option>
+            <option value="ID">Indonesia (JANUARI 2027)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Salin Format Dari Sheet</label><select id="templateSheetSelect" class="styled-select"></select></div>
+      </div>
+      <div class="form-group">
+        <label>Nama Tab Laporan Shift (bisa diedit)</label>
+        <input type="text" id="newSheetNameInput" class="styled-input" placeholder="Contoh: FEBRUARY 2027">
+      </div>
+      <div class="modal-info">
+        <i class="fa-solid fa-layer-group" style="font-size:16px;margin-top:2px;"></i>
+        <div>Sistem otomatis membuat <strong>2 tab rapi</strong>: <strong>1 Tab Laporan Shift</strong> (rumus Kolom K, R &amp; Baris 97 aman) + <strong>1 Tab Audit</strong> pasangannya (misal <em id="previewAuditPair">Audit Feb 2027</em>).</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-soft btn-sm" onclick="closeAddMonthModal()">Batal</button>
+      <button class="btn btn-success" id="btnConfirmAddMonth" onclick="submitCreateMonth()"><i class="fa-solid fa-plus"></i> Buat 2 Tab Bulan Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI KOSONGKAN FORM -->
+<div id="modalResetForm" class="modal-backdrop" onclick="if(event.target===this) closeResetModal()">
+  <div class="modal-card" style="max-width:410px;">
+    <div class="modal-header" style="background:linear-gradient(135deg,#d97706,#ea580c);">
+      <h3><i class="fa-solid fa-eraser"></i> Kosongkan Isian Form?</h3>
+      <button class="modal-close" onclick="closeResetModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0;font-size:13.5px;line-height:1.5;">Semua angka dan teks pada form shift ini akan dikosongkan. Data di Google Sheets <strong>tidak berubah</strong> sebelum Anda klik <em>Simpan ke Spreadsheet</em>.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-soft btn-sm" onclick="closeResetModal()">Batal</button>
+      <button class="btn btn-amber" onclick="confirmResetForm()"><i class="fa-solid fa-eraser"></i> Ya, Kosongkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="hero-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-hospital-user"></i></div>
+      <div>
+        <h1>IGD Smart Dashboard</h1>
+        <p><span class="pulse-dot" id="syncPulseDot"></span> Laporan Operan Shift &amp; Kebutuhan Ruangan &bull; <span id="syncInfoText">Menghubungkan...</span></p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="live-clock">
+        <i class="fa-regular fa-clock" style="color:#38bdf8;"></i>
+        <span id="clockDisplay">--:-- WIB</span>
+        <span id="autoShiftBadge" style="background:rgba(255,255,255,.2);padding:2px 8px;border-radius:8px;font-size:11px;">Shift --</span>
+      </div>
+      <div class="sheet-selector-box" title="Pilih Bulan / Sheet Spreadsheet">
+        <i class="fa-solid fa-file-excel"></i>
+        <select id="sheetName" onchange="onSheetChange()"></select>
+      </div>
+      <button class="btn-header-action btn-add-month" onclick="openAddMonthModal()"><i class="fa-solid fa-calendar-plus"></i> + Bulan</button>
+      <button class="btn-header-action btn-autosync-on" id="btnAutoSyncToggle" onclick="toggleAutoSync()" title="Klik untuk aktif/nonaktifkan sinkronisasi otomatis dari Spreadsheet"><i class="fa-solid fa-arrows-rotate"></i> 2-Arah: ON</button>
+      <button class="btn-header-action" id="btnSyncHeader" onclick="syncFromServer(undefined,true)"><i class="fa-solid fa-rotate"></i> Sinkronkan</button>
+      <button class="btn-header-action" id="btnApiConfig" onclick="openApiConfigModal()" title="Atur URL Google Apps Script"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- BANNER JIKA URL APPS SCRIPT BELUM DIISI -->
+  <div id="setupApiBanner" class="setup-banner no-print">
+    <div>
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <strong>Spreadsheet belum terhubung!</strong> Aplikasi sedang berjalan di <em>Mode Preview Lokal</em>. Masukkan URL Web App Google Apps Script agar sinkronisasi 2 arah aktif.
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openApiConfigModal()"><i class="fa-solid fa-plug"></i> Hubungkan Spreadsheet</button>
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" id="nav-dashboard" onclick="switchTab('dashboard')"><i class="fa-solid fa-chart-pie"></i> Dashboard Analitik</button>
+    <button class="tab-btn" id="nav-input" onclick="switchTab('input')"><i class="fa-solid fa-notes-medical"></i> Input Laporan Shift</button>
+    <button class="tab-btn" id="nav-rekap" onclick="switchTab('rekap')"><i class="fa-solid fa-table-list"></i> Rekap &amp; Riwayat Shift</button>
+  </nav>
+
+  <!-- TAB 1: DASHBOARD ANALITIK -->
+  <section id="tab-dashboard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:13.5px;font-weight:700;color:var(--muted);">
+        <i class="fa-solid fa-stethoscope" style="color:var(--blue);"></i>
+        Ringkasan Kinerja &amp; Beban IGD Bulan: <strong id="dashMonthLabel" style="color:var(--text);">-</strong>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-soft btn-sm" onclick="syncFromServer(undefined,true)"><i class="fa-solid fa-rotate"></i> Refresh Data</button>
+        <button class="btn btn-success btn-sm" onclick="openAddMonthModal()"><i class="fa-solid fa-calendar-plus"></i> Tambah Bulan Baru</button>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('input')"><i class="fa-solid fa-plus"></i> Input Shift Sekarang</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="charts-grid">
+      <div class="card col-8" style="margin-bottom:0;">
+        <div class="card-header"><h3 class="card-title"><span class="title-icon" style="background:var(--blue-soft);color:var(--blue);"><i class="fa-solid fa-chart-line"></i></span> Tren Kunjungan Pasien Baru &amp; Keluar Harian</h3></div>
+        <div class="chart-box"><canvas id="chartDaily"></canvas></div>
+      </div>
+      <div class="card col-4" style="margin-bottom:0;">
+        <div class="card-header"><h3 class="card-title"><span class="title-icon" style="background:var(--emerald-soft);color:var(--emerald);"><i class="fa-solid fa-route"></i></span> Disposisi Pasien Keluar</h3></div>
+        <div class="chart-box"><canvas id="chartDisposisi"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts-grid" style="margin-top:18px;">
+      <div class="card col-7" style="margin-bottom:0;">
+        <div class="card-header"><h3 class="card-title"><span class="title-icon" style="background:var(--rose-soft);color:var(--rose);"><i class="fa-solid fa-bed-pulse"></i></span> Akumulasi Kebutuhan Ruangan Rawat Inap</h3></div>
+        <div class="chart-box"><canvas id="chartRuangan"></canvas></div>
+      </div>
+      <div class="card col-5" style="margin-bottom:0;">
+        <div class="card-header"><h3 class="card-title"><span class="title-icon" style="background:var(--amber-soft);color:var(--amber);"><i class="fa-solid fa-clock-rotate-left"></i></span> Perbandingan Beban per Shift (P / S / M)</h3></div>
+        <div class="chart-box"><canvas id="chartShift"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: INPUT LAPORAN SHIFT -->
+  <section id="tab-input" class="hidden">
+    <div class="card">
+      <div class="shift-toolbar">
+        <div class="date-picker-group">
+          <label style="font-size:13px;font-weight:800;color:var(--muted);"><i class="fa-regular fa-calendar-days" style="color:var(--blue);"></i> Tanggal:</label>
+          <select id="tgl" class="styled-select" onchange="loadShiftFromMemory()"></select>
+          <span id="inputFullDateBadge" class="date-full-badge"><i class="fa-solid fa-calendar-day"></i> -</span>
+          <button class="btn btn-amber btn-sm" onclick="setHariIni()"><i class="fa-solid fa-bolt"></i> Shift Saat Ini</button>
+        </div>
+        <div class="shift-pills">
+          <button class="shift-pill active" data-shift="P" onclick="selectShift('P')"><i class="fa-solid fa-sun"></i> Pagi (P)</button>
+          <button class="shift-pill" data-shift="S" onclick="selectShift('S')"><i class="fa-solid fa-cloud-sun"></i> Sore (S)</button>
+          <button class="shift-pill" data-shift="M" onclick="selectShift('M')"><i class="fa-solid fa-moon"></i> Malam (M)</button>
+        </div>
+      </div>
+      <div id="handoverBanner" class="handover-banner">
+        <div><i class="fa-solid fa-people-arrows"></i> <strong>Info Operan:</strong> Sisa pasien <span id="prevShiftLabel">-</span> adalah <strong id="prevShiftVal" style="font-size:15px;">0</strong> pasien.</div>
+        <button class="btn btn-primary btn-sm" onclick="terapkanOperan()"><i class="fa-solid fa-wand-magic-sparkles"></i> Gunakan sebagai P. Awal</button>
+      </div>
+      <div id="remoteUpdateBanner" class="remote-banner">
+        <div><i class="fa-solid fa-cloud-arrow-down"></i> <strong>Perubahan terdeteksi di Spreadsheet!</strong> Shift ini baru saja diperbarui dari Google Sheets. Ketikan Anda saat ini belum ditimpa.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-amber btn-sm" onclick="terapkanDataDariSpreadsheet()"><i class="fa-solid fa-download"></i> Ambil Versi Spreadsheet</button>
+          <button class="btn btn-soft btn-sm" onclick="abaikanBannerRemote()">Tetap Pakai Ketikan Saya</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="live-strip">
+      <div class="live-pill lp-in"><div><div class="lp-lbl">Total Pasien Masuk (P.Awal + Baru)</div><div class="lp-val" id="liveMasuk">0</div></div><i class="fa-solid fa-user-plus"></i></div>
+      <div class="live-pill lp-out"><div><div class="lp-lbl">Total Pasien Keluar</div><div class="lp-val" id="liveKeluar">0</div></div><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+      <div class="live-pill lp-sisa" id="liveSisaBox"><div><div class="lp-lbl">Sisa Pasien di IGD</div><div class="lp-val"><span id="previewSisaPasien">0</span></div></div><i class="fa-solid fa-hospital-user"></i></div>
+      <div class="live-pill lp-room" id="liveRoomBox"><div><div class="lp-lbl">Total Antrean Ruangan</div><div class="lp-val"><span id="previewAntreanRuangan">0</span><span class="lp-tag" id="roomMatchTag">SINKRON ✓</span></div></div><i class="fa-solid fa-bed-pulse"></i></div>
+    </div>
+
+    <div id="validationAlert" class="alert-box"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><span class="title-icon" style="background:var(--blue-soft);color:var(--blue);"><i class="fa-solid fa-clipboard-user"></i></span> 1. Laporan Pergerakan Pasien IGD</h3>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;"><i class="fa-solid fa-shield-halved" style="color:var(--emerald);"></i> Kolom K (Rumus Sisa) terlindungi otomatis</span>
+      </div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--blue);"></span> Pasien Masuk &amp; Operan</div>
+      <div class="tile-grid" id="groupPasienMasuk"></div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--emerald);"></span> Disposisi Keluar &amp; Rujukan</div>
+      <div class="tile-grid" id="groupPasienKeluar"></div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--purple);"></span> Kepatuhan PPI &amp; Perawat Penanggung Jawab Asuhan (PPJA)</div>
+      <div class="text-tile-grid" id="groupPpiPpja"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><span class="title-icon" style="background:var(--rose-soft);color:var(--rose);"><i class="fa-solid fa-hospital"></i></span> 2. Kebutuhan / Antrean Ruangan IGD</h3>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;"><i class="fa-solid fa-scale-balanced" style="color:var(--blue);"></i> Total rincian wajib sama dengan <strong>Sisa Pasien</strong></span>
+      </div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--rose);"></span> Perawatan Kritis (Critical Care)</div>
+      <div class="tile-grid" id="groupKritis"></div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--amber);"></span> Ruang Infeksius &amp; Isolasi</div>
+      <div class="tile-grid" id="groupInfeksi"></div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--teal);"></span> Rawat Inap Umum (Non-Infeksi)</div>
+      <div class="tile-grid" id="groupUmum"></div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--pink);"></span> Maternal, Anak &amp; Neonatal</div>
+      <div class="tile-grid" id="groupMaternal"></div>
+      <div class="cat-label"><span class="cat-dot" style="background:var(--indigo);"></span> Observasi &amp; Penyelesaian Kamar</div>
+      <div class="tile-grid" id="groupStatusKamar"></div>
+    </div>
+
+    <div class="sticky-action-bar hidden" id="stickyBar">
+      <div class="sticky-inner">
+        <div class="sticky-left">
+          <span id="stickyBalanceChip" class="balance-chip ok"><i class="fa-solid fa-circle-check"></i> Sisa: 0 = Antrean: 0 (Sinkron)</span>
+          <span id="stickyPpjaChip" class="balance-chip mismatch clickable" onclick="focusPpjaInput()"><i class="fa-solid fa-user-nurse"></i> PPJA: Wajib Diisi</span>
+          <div class="save-status" id="saveStatus"><i class="fa-solid fa-circle-check"></i> Siap diinput</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-soft btn-sm" onclick="resetForm()"><i class="fa-solid fa-eraser"></i> Kosongkan</button>
+          <button class="btn btn-wa btn-sm" onclick="salinLaporanWA()"><i class="fa-brands fa-whatsapp"></i> Salin Format WA</button>
+          <button class="btn btn-primary" id="btnSimpan" onclick="simpanData()"><i class="fa-solid fa-floppy-disk"></i> Simpan ke Spreadsheet</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REKAP & RIWAYAT SHIFT -->
+  <section id="tab-rekap" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><span class="title-icon" style="background:var(--indigo-soft);color:var(--indigo);"><i class="fa-solid fa-calendar-check"></i></span> Filter Rekap &amp; Riwayat Shift</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" class="no-print">
+          <button class="btn btn-soft btn-sm" onclick="syncFromServer(undefined,true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          <button class="btn btn-amber btn-sm" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV Shift</button>
+          <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak</button>
+        </div>
+      </div>
+      <div class="rekap-filter-bar no-print">
+        <div class="rekap-filter-left">
+          <label for="filterTglRekap" style="font-size:13px;font-weight:800;color:var(--muted);"><i class="fa-regular fa-calendar-days" style="color:var(--blue);"></i> Pilih Tanggal:</label>
+          <select id="filterTglRekap" class="styled-select" onchange="renderRekapView()"></select>
+          <button class="btn btn-amber btn-sm" onclick="pilihRekapHariIni()"><i class="fa-solid fa-bolt"></i> Hari Ini</button>
+          <button class="btn btn-soft btn-sm" onclick="resetRekapFilter()"><i class="fa-solid fa-filter-circle-xmark"></i> Reset</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary filter-shift-btn" data-f="ALL" onclick="setRekapShiftFilter('ALL',this)">Semua Shift</button>
+          <button class="btn btn-sm btn-soft filter-shift-btn" data-f="P" onclick="setRekapShiftFilter('P',this)"><i class="fa-solid fa-sun"></i> Pagi</button>
+          <button class="btn btn-sm btn-soft filter-shift-btn" data-f="S" onclick="setRekapShiftFilter('S',this)"><i class="fa-solid fa-cloud-sun"></i> Sore</button>
+          <button class="btn btn-sm btn-soft filter-shift-btn" data-f="M" onclick="setRekapShiftFilter('M',this)"><i class="fa-solid fa-moon"></i> Malam</button>
+        </div>
+      </div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px;">
+        <i class="fa-solid fa-chart-simple" style="color:var(--blue);"></i>
+        Menampilkan Ringkasan: <strong id="rekapScopeLabel" style="color:var(--text);">Semua Tanggal &bull; Semua Shift</strong>
+      </div>
+      <div class="rekap-mini-kpi" id="rekapMiniKpi"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><span class="title-icon" style="background:var(--purple-soft);color:var(--purple);"><i class="fa-solid fa-user-nurse"></i></span> Audit Bulanan Cuci Tangan &amp; Penggunaan APD per Nama PPJA</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" class="no-print">
+          <button class="btn btn-amber btn-sm" onclick="exportPpjaCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV Audit</button>
+          <button class="btn btn-success btn-sm" id="btnSyncPpjaSheet" onclick="tulisRekapPpjaKeSheet()"><i class="fa-solid fa-file-excel"></i> Tulis ke Tab Audit</button>
+        </div>
+      </div>
+      <div class="ppja-info-strip">
+        <div><i class="fa-solid fa-layer-group"></i> Rekap bulan <strong><span id="ppjaMonthLabel">-</span></strong>: <strong style="background:#ede9fe;color:#6d28d9;padding:2px 8px;border-radius:6px;" id="ppjaAuditTabLabel">Audit -</strong></div>
+        <span class="badge badge-ppja" id="ppjaCountBadge">0 PPJA Tercatat</span>
+      </div>
+      <div id="ppjaSyncFeedback" class="ppja-sync-feedback"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th><th style="text-align:left;">Nama PPJA</th><th>Total Shift</th><th>P / S / M</th>
+              <th style="text-align:left;">Cuci Tangan</th><th style="text-align:left;">Penggunaan APD</th>
+            </tr>
+          </thead>
+          <tbody id="ppjaRecapBody"><tr><td colspan="6" style="padding:22px;color:var(--muted);">Belum ada data PPJA pada bulan ini.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title"><span class="title-icon" style="background:var(--teal-soft);color:var(--teal);"><i class="fa-solid fa-list-check"></i></span> Tabel Riwayat Laporan per Shift</h3>
+        <button class="btn btn-purple btn-sm no-print" id="btnToggleRoomCols" onclick="toggleRekapTableMode()"><i class="fa-solid fa-table-columns"></i> Tampilkan 15 Kolom Ruangan</button>
+      </div>
+      <div class="table-wrap"><table id="rekapTable"><thead id="rekapThead"></thead><tbody id="rekapBody"></tbody></table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================================================================
+   KONFIGURASI KONEKSI SPREADSHEET (ISI URL APPS SCRIPT SEBELUM PUSH GITHUB)
+   ========================================================================= */
+const DEFAULT_GAS_API_URL = ''; // Contoh: 'https://script.google.com/macros/s/AKfycbxxxx/exec'
+const DEFAULT_API_TOKEN   = ''; // Opsional: samakan dengan API_TOKEN di Code.gs
+const DEFAULT_SYNC_MS     = 10000; // Interval auto-sync 2 arah (10000 ms = 10 detik)
+
+const LS_API_URL   = 'IGD_GAS_API_URL';
+const LS_API_TOKEN = 'IGD_GAS_API_TOKEN';
+const LS_SYNC_MS   = 'IGD_GAS_SYNC_MS';
+
+const $ = id => document.getElementById(id);
+const isGas = () => typeof google !== 'undefined' && google.script && google.script.run;
+const toNum = v => { const n = Number(v); return isNaN(n) ? 0 : n; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function getApiUrl() {
+  return (localStorage.getItem(LS_API_URL) || DEFAULT_GAS_API_URL || '').trim();
+}
+function getApiToken() {
+  return (localStorage.getItem(LS_API_TOKEN) ?? DEFAULT_API_TOKEN ?? '').trim();
+}
+function getSyncIntervalMs() {
+  const saved = localStorage.getItem(LS_SYNC_MS);
+  const val = saved !== null ? Number(saved) : DEFAULT_SYNC_MS;
+  return isNaN(val) ? DEFAULT_SYNC_MS : val;
+}
+const hasBackend = () => isGas() || Boolean(getApiUrl());
+
+const MONTHS_EN = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const MONTHS_ID = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const MONTHS_ABBR = [['JAN'],['FEB'],['MAR'],['APR'],['MEI','MAY'],['JUN'],['JUL'],['AGU','AGS','AUG'],['SEP'],['OKT','OCT'],['NOV'],['DES','DEC']];
+const MONTHS_LBL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI_ID = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+const FIELDS = {
+  pasienMasuk: [
+    {id:'pAwal',label:'P. AWAL',short:'P.Awal',sub:'Operan shift lalu',icon:'fa-people-arrows',color:'#0284c7',soft:'#e0f2fe'},
+    {id:'baru',label:'PASIEN BARU',short:'Baru',sub:'Kunjungan masuk',icon:'fa-user-plus',color:'#2563eb',soft:'#dbeafe'}
+  ],
+  pasienKeluar: [
+    {id:'pindahRanap',label:'PINDAH / RANAP',short:'Ranap',sub:'Masuk ruang rawat',icon:'fa-bed',color:'#059669',soft:'#d1fae5'},
+    {id:'plg',label:'PULANG (PLG)',short:'Pulang',sub:'Rawat jalan / sembuh',icon:'fa-house-medical',color:'#10b981',soft:'#d1fae5'},
+    {id:'paps',label:'PAPS',short:'PAPS',sub:'Pulang atas permintaan',icon:'fa-file-signature',color:'#d97706',soft:'#fef3c7'},
+    {id:'rujuk',label:'RUJUK',short:'Rujuk',sub:'Transfer RS lain',icon:'fa-truck-medical',color:'#ea580c',soft:'#ffedd5'},
+    {id:'plus',label:'PLUS',short:'PLUS',sub:'Meninggal di IGD',icon:'fa-heart-crack',color:'#e11d48',soft:'#ffe4e6'},
+    {id:'doa',label:'DOA',short:'DOA',sub:'Death on Arrival',icon:'fa-triangle-exclamation',color:'#be123c',soft:'#ffe4e6'}
+  ],
+  ppiPpja: [
+    {id:'cuciTangan',label:'CUCI TANGAN',sub:'Isian kepatuhan cuci tangan',icon:'fa-hands-bubbles',color:'#0891b2',soft:'#cffafe',placeholder:'Isi kepatuhan Cuci Tangan...'},
+    {id:'penggunaanApd',label:'PENGGUNAAN APD',sub:'Isian kepatuhan APD',icon:'fa-mask-face',color:'#4f46e5',soft:'#e0e7ff',placeholder:'Isi kepatuhan Penggunaan APD...'},
+    {id:'ppja',label:'PPJA SHIFT',sub:'Perawat Penanggung Jawab Asuhan',icon:'fa-user-nurse',color:'#7c3aed',soft:'#ede9fe',placeholder:'Wajib ketik nama PPJA shift ini...',list:'ppjaSuggestions',required:true}
+  ],
+  kritis: [
+    {id:'icu',label:'ICU',short:'ICU',sub:'Intensive Care Unit',icon:'fa-heart-pulse',color:'#dc2626',soft:'#fee2e2'},
+    {id:'imc',label:'IMC',short:'IMC',sub:'Intermediate Care',icon:'fa-wave-square',color:'#e11d48',soft:'#ffe4e6'},
+    {id:'cvcu',label:'CVCU',short:'CVCU',sub:'Cardiovascular Unit',icon:'fa-heart-circle-bolt',color:'#be123c',soft:'#ffe4e6'}
+  ],
+  infeksi: [
+    {id:'infeksiLaki',label:'INFEKSI (LAKI)',short:'Inf(L)',sub:'Ruang infeksi pria',icon:'fa-virus',color:'#d97706',soft:'#fef3c7'},
+    {id:'infeksiPr',label:'INFEKSI (PR)',short:'Inf(P)',sub:'Ruang infeksi wanita',icon:'fa-viruses',color:'#b45309',soft:'#fef3c7'},
+    {id:'isolasi',label:'ISOLASI / COVID',short:'Isolasi',sub:'Airborne / tekanan (-)',icon:'fa-shield-virus',color:'#7c3aed',soft:'#ede9fe'}
+  ],
+  umum: [
+    {id:'nonInfeksiLaki',label:'NON INFEKSI (L)',short:'NonInf(L)',sub:'Rawat umum pria',icon:'fa-mars',color:'#0284c7',soft:'#e0f2fe'},
+    {id:'nonInfeksiPr',label:'NON INFEKSI (P)',short:'NonInf(P)',sub:'Rawat umum wanita',icon:'fa-venus',color:'#0d9488',soft:'#ccfbf1'}
+  ],
+  maternal: [
+    {id:'anak',label:'ANAK',short:'Anak',sub:'Pediatri / ruang anak',icon:'fa-child-reaching',color:'#0ea5e9',soft:'#e0f2fe'},
+    {id:'nicu',label:'NICU',short:'NICU',sub:'Neonatal Intensive',icon:'fa-baby-carriage',color:'#db2777',soft:'#fce7f3'},
+    {id:'perina',label:'PERINA',short:'Perina',sub:'Perinatologi',icon:'fa-baby',color:'#ec4899',soft:'#fce7f3'},
+    {id:'obgyn',label:'OBGYN',short:'Obgyn',sub:'Kebidanan & Kandungan',icon:'fa-person-pregnant',color:'#c026d3',soft:'#fae8ff'}
+  ],
+  statusKamar: [
+    {id:'observasi',label:'OBSERVASI / LAB',short:'Obs/Lab',sub:'Menunggu hasil/tindakan',icon:'fa-flask-vial',color:'#4f46e5',soft:'#e0e7ff'},
+    {id:'dapatKamar',label:'DAPAT KAMAR',short:'Dpt Kmr',sub:'Sudah terplot kamar',icon:'fa-door-open',color:'#059669',soft:'#d1fae5'},
+    {id:'rPulang',label:'R / PULANG',short:'R/Plg',sub:'Rencana pulang',icon:'fa-person-walking-luggage',color:'#0d9488',soft:'#ccfbf1'}
+  ]
+};
+
+const allRoomMeta = [...FIELDS.kritis,...FIELDS.infeksi,...FIELDS.umum,...FIELDS.maternal,...FIELDS.statusKamar];
+const pasienNumIds = ['pAwal','baru','pindahRanap','plg','paps','rujuk','plus','doa'];
+const pasienTextIds = ['cuciTangan','penggunaanApd','ppja'];
+const pasienIds = [...pasienNumIds,...pasienTextIds];
+const ruanganIds = allRoomMeta.map(x => x.id);
+
+let monthData = null, analyticsCache = null;
+let currentShift = 'P', currentTab = 'dashboard';
+let rekapShiftFilter = 'ALL', rekapFullCols = false;
+let prevOperanVal = null, isDataBalanced = true, isPpjaFilled = false;
+let isFormDirty = false, currentDataHash = '';
+let autoSyncEnabled = true, autoSyncTimer = null, isPolling = false, isSaving = false;
+let dirty = { dashboard: true, rekap: true };
+let charts = {};
+
+/* ===== REST API CLIENT (VERCEL <-> GOOGLE APPS SCRIPT) ===== */
+
+async function apiGet(params, customUrl, customToken) {
+  const baseUrl = (customUrl ?? getApiUrl()).trim();
+  if (!baseUrl) throw new Error('URL Apps Script belum diatur.');
+  const qs = new URLSearchParams({ ...params, _ts: String(Date.now()) });
+  const tok = (customToken ?? getApiToken()).trim();
+  if (tok) qs.set('token', tok);
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const resp = await fetch(`${baseUrl}?${qs.toString()}`, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: ctrl.signal
+    });
+    const text = await resp.text();
+    if (text.trim().startsWith('<')) {
+      throw new Error('Apps Script mengembalikan halaman HTML/Login. Pastikan akses Deploy diatur ke "Siapa saja (Anyone)" dan URL berakhiran /exec.');
+    }
+    const json = JSON.parse(text);
+    if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server Apps Script.');
+    return json;
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Waktu koneksi habis (timeout). Cek sinyal internet Anda.');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function apiPost(bodyObj) {
+  const baseUrl = getApiUrl();
+  if (!baseUrl) throw new Error('URL Apps Script belum diatur.');
+  const tok = getApiToken();
+  const payload = tok ? { ...bodyObj, token: tok } : bodyObj;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    // Menggunakan text/plain agar menjadi CORS simple request (tanpa OPTIONS preflight)
+    const resp = await fetch(baseUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    const text = await resp.text();
+    if (text.trim().startsWith('<')) {
+      throw new Error('Apps Script mengembalikan halaman HTML/Login. Pastikan Deploy Web App diatur ke "Siapa saja (Anyone)".');
+    }
+    const json = JSON.parse(text);
+    if (!json.ok) throw new Error(json.error || 'Gagal menyimpan data ke Spreadsheet.');
+    return json.data;
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Waktu simpan habis (timeout). Cek sinyal internet lalu coba lagi.');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function createPreviewBundle(title) {
+  const active = title || 'JANUARY 2027', sc = ['P','S','M'], rows = [];
+  for (let i = 0; i < 93; i++) {
+    rows.push({
+      row: 4 + i, tgl: Math.floor(i / 3) + 1, shift: sc[i % 3],
+      pasien: {pAwal:'',baru:'',pindahRanap:'',plg:'',paps:'',rujuk:'',plus:'',doa:'',sisa:0,cuciTangan:'',penggunaanApd:'',ppja:''},
+      ruangan: {sisa:0,icu:'',imc:'',cvcu:'',infeksiLaki:'',infeksiPr:'',nonInfeksiLaki:'',nonInfeksiPr:'',anak:'',isolasi:'',nicu:'',perina:'',obgyn:'',observasi:'',dapatKamar:'',rPulang:''}
+    });
+  }
+  return { sheetNames:[active], activeSheet:active, auditSheetName:formatAuditTabName(active), rows, row97:null, dataHash:'', syncedAt:'Mode Preview' };
+}
+
+/* ===== INIT ===== */
+document.addEventListener('DOMContentLoaded', () => {
+  buildInputTiles();
+  $('tgl').innerHTML = Array.from({length:31},(_,i)=>`<option value="${i+1}">Tanggal ${i+1}</option>`).join('');
+  $('newMonthIdx').innerHTML = MONTHS_LBL.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+  startClock();
+
+  const now = new Date();
+  $('tgl').value = now.getDate();
+  currentShift = detectShift(now.getHours());
+  updateShiftPills();
+
+  autoSyncEnabled = getSyncIntervalMs() > 0;
+  updateAutoSyncUI();
+
+  if (hasBackend()) {
+    $('setupApiBanner').classList.remove('show');
+    syncFromServer('', true);
+    restartAutoSyncLoop();
+  } else {
+    $('setupApiBanner').classList.add('show');
+    $('syncPulseDot').className = 'pulse-dot warn';
+    applyMonthBundle(createPreviewBundle('JANUARY 2027'), false, true);
+  }
+
+  // Langsung sinkron ketika pengguna kembali membuka tab browser (2 arah instan)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && autoSyncEnabled && hasBackend() && !isSaving) {
+      pollSpreadsheetChanges();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (autoSyncEnabled && hasBackend() && !isSaving) {
+      pollSpreadsheetChanges();
+    }
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAddMonthModal(); closeResetModal(); closeApiConfigModal(); }
+});
+
+/* ===== PENGATURAN API & AUTO-SYNC 2 ARAH ===== */
+
+function openApiConfigModal() {
+  $('cfgApiUrl').value = getApiUrl();
+  $('cfgApiToken').value = getApiToken();
+  $('cfgSyncInterval').value = String(getSyncIntervalMs());
+  $('apiTestResult').className = 'api-test-result';
+  $('apiTestResult').innerHTML = '';
+  $('modalApiConfig').classList.add('show');
+}
+const closeApiConfigModal = () => $('modalApiConfig').classList.remove('show');
+
+async function testApiConnection() {
+  const url = ($('cfgApiUrl').value || '').trim();
+  const tok = ($('cfgApiToken').value || '').trim();
+  const box = $('apiTestResult'), btn = $('btnTestApi');
+  if (!url) {
+    box.className = 'api-test-result err';
+    box.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Masukkan URL Web App Apps Script terlebih dahulu.';
+    return;
+  }
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menguji...';
+  box.className = 'api-test-result';
+  try {
+    const res = await apiGet({ action: 'ping' }, url, tok);
+    box.className = 'api-test-result ok';
+    box.innerHTML = `<i class="fa-solid fa-circle-check"></i> <strong>Berhasil terhubung!</strong><br>Spreadsheet: <em>${esc(res.spreadsheetName || '-')}</em> (${(res.sheetNames||[]).length} sheet bulan ditemukan).`;
+  } catch (err) {
+    box.className = 'api-test-result err';
+    box.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>Gagal terhubung:</strong> ${esc(err.message || err)}`;
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-vial"></i> Tes Koneksi';
+  }
+}
+
+function saveApiConfig() {
+  const url = ($('cfgApiUrl').value || '').trim();
+  const tok = ($('cfgApiToken').value || '').trim();
+  const ms  = Number($('cfgSyncInterval').value);
+
+  if (url) localStorage.setItem(LS_API_URL, url); else localStorage.removeItem(LS_API_URL);
+  if (tok) localStorage.setItem(LS_API_TOKEN, tok); else localStorage.removeItem(LS_API_TOKEN);
+  localStorage.setItem(LS_SYNC_MS, String(isNaN(ms) ? DEFAULT_SYNC_MS : ms));
+
+  autoSyncEnabled = ms > 0;
+  updateAutoSyncUI();
+  closeApiConfigModal();
+
+  if (hasBackend()) {
+    $('setupApiBanner').classList.remove('show');
+    currentDataHash = '';
+    syncFromServer('', true);
+    restartAutoSyncLoop();
+  } else {
+    $('setupApiBanner').classList.add('show');
+    $('syncPulseDot').className = 'pulse-dot warn';
+    stopAutoSyncLoop();
+    showToast('URL dihapus. Kembali ke Mode Preview Lokal.', 'info');
+  }
+}
+
+function updateAutoSyncUI() {
+  const btn = $('btnAutoSyncToggle'), dot = $('syncPulseDot');
+  if (!hasBackend()) {
+    btn.className = 'btn-header-action btn-autosync-off';
+    btn.innerHTML = '<i class="fa-solid fa-plug-circle-xmark"></i> Preview';
+    dot.className = 'pulse-dot warn';
+    return;
+  }
+  if (autoSyncEnabled) {
+    btn.className = 'btn-header-action btn-autosync-on';
+    btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 2-Arah: ON';
+    dot.className = 'pulse-dot';
+  } else {
+    btn.className = 'btn-header-action btn-autosync-off';
+    btn.innerHTML = '<i class="fa-solid fa-pause"></i> 2-Arah: OFF';
+    dot.className = 'pulse-dot off';
+  }
+}
+
+function toggleAutoSync() {
+  if (!hasBackend()) return openApiConfigModal();
+  autoSyncEnabled = !autoSyncEnabled;
+  if (autoSyncEnabled && getSyncIntervalMs() <= 0) {
+    localStorage.setItem(LS_SYNC_MS, String(DEFAULT_SYNC_MS));
+  }
+  updateAutoSyncUI();
+  if (autoSyncEnabled) {
+    restartAutoSyncLoop();
+    pollSpreadsheetChanges();
+    showToast('Sinkronisasi otomatis 2 arah diaktifkan.', 'success');
+  } else {
+    stopAutoSyncLoop();
+    showToast('Auto-sync dijeda. Anda tetap bisa klik Sinkronkan manual.', 'info');
+  }
+}
+
+function stopAutoSyncLoop() {
+  if (autoSyncTimer) { clearInterval(autoSyncTimer); autoSyncTimer = null; }
+}
+
+function restartAutoSyncLoop() {
+  stopAutoSyncLoop();
+  const ms = getSyncIntervalMs();
+  if (!autoSyncEnabled || ms <= 0 || !hasBackend()) return;
+  autoSyncTimer = setInterval(() => {
+    if (!document.hidden && autoSyncEnabled && !isSaving && !isPolling) {
+      pollSpreadsheetChanges();
+    }
+  }, Math.max(4000, ms));
+}
+
+async function pollSpreadsheetChanges() {
+  if (isPolling || isSaving || !hasBackend() || !monthData) return;
+  isPolling = true;
+  const activeSheet = $('sheetName').value || monthData.activeSheet || '';
+  try {
+    if (isGas()) {
+      google.script.run
+        .withSuccessHandler(b => { isPolling = false; handleBackgroundBundle(b); })
+        .withFailureHandler(() => { isPolling = false; })
+        .getMonthBundle(activeSheet, false);
+      return;
+    }
+
+    const res = await apiGet({
+      action: 'getMonthBundle',
+      sheet: activeSheet,
+      force: '0',
+      lastHash: currentDataHash || ''
+    });
+
+    if (res.unchanged) {
+      if (res.syncedAt) $('syncInfoText').textContent = `2-Arah Aktif • ${res.syncedAt}`;
+      $('syncPulseDot').className = 'pulse-dot';
+    } else if (res.data) {
+      handleBackgroundBundle(res.data);
+    }
+  } catch (err) {
+    // Diamkan error sementara di background poll agar tidak mengganggu pengguna
+    $('syncPulseDot').className = 'pulse-dot warn';
+  } finally {
+    if (!isGas()) isPolling = false;
+  }
+}
+
+function handleBackgroundBundle(newBundle) {
+  if (!newBundle || !newBundle.rows) return;
+  if (newBundle.dataHash && newBundle.dataHash === currentDataHash) {
+    if (newBundle.syncedAt) $('syncInfoText').textContent = `2-Arah Aktif • ${newBundle.syncedAt}`;
+    return;
+  }
+
+  const tgl = parseInt($('tgl').value, 10);
+  const idx = getSlotIdx(tgl, currentShift);
+  const prevSlotStr = monthData?.rows?.[idx] ? JSON.stringify(monthData.rows[idx]) : '';
+  const newSlotStr  = newBundle.rows?.[idx] ? JSON.stringify(newBundle.rows[idx]) : '';
+
+  applyMonthBundle(newBundle, false, !isFormDirty);
+
+  if (isFormDirty && prevSlotStr !== newSlotStr) {
+    $('remoteUpdateBanner').classList.add('show');
+    showToast('Data shift yang sedang dibuka baru saja berubah di Spreadsheet!', 'info');
+  } else {
+    $('remoteUpdateBanner').classList.remove('show');
+    showToast('Perubahan dari Google Spreadsheet otomatis tersinkron!', 'info');
+  }
+}
+
+function terapkanDataDariSpreadsheet() {
+  $('remoteUpdateBanner').classList.remove('show');
+  loadShiftFromMemory();
+  showToast('Form diperbarui mengikuti data terbaru dari Spreadsheet.', 'success');
+}
+
+function abaikanBannerRemote() {
+  $('remoteUpdateBanner').classList.remove('show');
+}
+
+const detectShift = h => (h >= 7 && h < 14) ? 'P' : (h >= 14 && h < 21 ? 'S' : 'M');
+
+function startClock() {
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => {
+    const n = new Date();
+    $('clockDisplay').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())} WIB`;
+    const s = detectShift(n.getHours());
+    $('autoShiftBadge').textContent = s === 'P' ? 'Shift Pagi' : (s === 'S' ? 'Shift Sore' : 'Shift Malam');
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+function buildInputTiles() {
+  const renderNum = (id, list) => $(id).innerHTML = list.map(x => `
+    <div class="input-tile" id="tile-${x.id}" style="--tile-color:${x.color};--tile-soft:${x.soft};">
+      <div class="tile-top">
+        <div class="tile-icon"><i class="fa-solid ${x.icon}"></i></div>
+        <div class="tile-meta"><label for="${x.id}">${x.label}</label><span>${x.sub}</span></div>
+      </div>
+      <div class="stepper">
+        <button type="button" class="step-btn step-minus" onclick="stepVal('${x.id}',-1)" aria-label="Kurangi"><i class="fa-solid fa-minus"></i></button>
+        <input type="number" id="${x.id}" min="0" placeholder="0" oninput="onFieldInput()" onwheel="this.blur()">
+        <button type="button" class="step-btn step-plus" onclick="stepVal('${x.id}',1)" aria-label="Tambah"><i class="fa-solid fa-plus"></i></button>
+      </div>
+    </div>`).join('');
+
+  renderNum('groupPasienMasuk', FIELDS.pasienMasuk);
+  renderNum('groupPasienKeluar', FIELDS.pasienKeluar);
+  renderNum('groupKritis', FIELDS.kritis);
+  renderNum('groupInfeksi', FIELDS.infeksi);
+  renderNum('groupUmum', FIELDS.umum);
+  renderNum('groupMaternal', FIELDS.maternal);
+  renderNum('groupStatusKamar', FIELDS.statusKamar);
+
+  $('groupPpiPpja').innerHTML = FIELDS.ppiPpja.map(x => `
+    <div class="input-tile" id="tile-${x.id}" style="--tile-color:${x.color};--tile-soft:${x.soft};">
+      <div class="tile-top">
+        <div class="tile-icon"><i class="fa-solid ${x.icon}"></i></div>
+        <div class="tile-meta">
+          <label for="${x.id}">${x.label}${x.required ? '<span class="req-pill">WAJIB</span>' : ''}</label>
+          <span>${x.sub}</span>
+        </div>
+      </div>
+      <input type="text" id="${x.id}" class="tile-text-input" placeholder="${x.placeholder||''}" ${x.list?`list="${x.list}"`:''} ${x.required?'required':''} oninput="onFieldInput()">
+    </div>`).join('');
+}
+
+/* ===== PARSER TANGGAL & MODAL BULAN BARU ===== */
+function parseSheetMonthInfo(name) {
+  const up = String(name || '').toUpperCase();
+  const ym = up.match(/\b(20\d{2})\b/);
+  const year = ym ? parseInt(ym[1], 10) : new Date().getFullYear();
+  for (let i = 0; i < 12; i++) if (up.includes(MONTHS_EN[i])) return {monthIdx:i,year,lang:'EN'};
+  for (let i = 0; i < 12; i++) if (up.includes(MONTHS_ID[i])) return {monthIdx:i,year,lang:'ID'};
+  for (let i = 0; i < 12; i++) if (MONTHS_ABBR[i].some(ab => new RegExp(`\\b${ab}\\b`).test(up))) return {monthIdx:i,year,lang:'ID'};
+  return null;
+}
+
+function formatAuditTabName(name) {
+  const info = parseSheetMonthInfo(name);
+  return info ? `Audit ${MONTHS_SHORT[info.monthIdx]} ${info.year}` : `Audit ${String(name||'').trim()}`;
+}
+
+function formatTanggalHariIndo(tgl, sheetName) {
+  const d = parseInt(tgl, 10), info = parseSheetMonthInfo(sheetName);
+  if (!info || isNaN(d)) return `${tgl} (${sheetName})`;
+  const dt = new Date(info.year, info.monthIdx, d), ml = MONTHS_LBL[info.monthIdx];
+  const valid = dt.getFullYear() === info.year && dt.getMonth() === info.monthIdx && dt.getDate() === d;
+  return valid ? `${HARI_ID[dt.getDay()]}, ${d} ${ml} ${info.year}` : `${d} ${ml} ${info.year}`;
+}
+
+function openAddMonthModal() {
+  const names = monthData?.sheetNames || [];
+  const active = $('sheetName').value || names[names.length - 1] || '';
+  const tpl = $('templateSheetSelect');
+  tpl.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if (active) tpl.value = active;
+
+  const info = parseSheetMonthInfo(active) || parseSheetMonthInfo(names[names.length - 1]);
+  const now = new Date();
+  const nm = info ? (info.monthIdx + 1) % 12 : (now.getMonth() + 1) % 12;
+  const ny = info ? (info.monthIdx === 11 ? info.year + 1 : info.year) : (now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear());
+
+  $('newMonthIdx').value = String(nm);
+  $('newMonthYear').value = String(ny);
+  $('newMonthLang').value = info ? info.lang : 'EN';
+  updateNewSheetPreview();
+  $('modalAddMonth').classList.add('show');
+}
+const closeAddMonthModal = () => $('modalAddMonth').classList.remove('show');
+
+function updateNewSheetPreview() {
+  const m = parseInt($('newMonthIdx').value, 10) || 0;
+  const y = $('newMonthYear').value || new Date().getFullYear();
+  const lang = $('newMonthLang').value;
+  $('newSheetNameInput').value = `${lang === 'ID' ? MONTHS_ID[m] : MONTHS_EN[m]} ${y}`;
+  $('previewAuditPair').textContent = `Audit ${MONTHS_SHORT[m]} ${y}`;
+}
+
+async function submitCreateMonth() {
+  const newName = ($('newSheetNameInput').value || '').trim();
+  const tplName = $('templateSheetSelect').value;
+  if (!newName) return showToast('Masukkan nama sheet bulan baru terlebih dahulu.', 'error');
+  if (/^audit\b/i.test(newName)) return showToast('Nama sheet Laporan Shift tidak boleh diawali "Audit". Tab Audit dibuat otomatis.', 'error');
+  if (monthData?.sheetNames?.includes(newName)) return showToast(`Sheet "${newName}" sudah ada.`, 'error');
+
+  const btn = $('btnConfirmAddMonth');
+  const reset = () => { setProgress(false); isSaving = false; btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-plus"></i> Buat 2 Tab Bulan Baru'; };
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Membuat 2 Tab...'; setProgress(true); isSaving = true;
+
+  if (!hasBackend()) {
+    reset(); closeAddMonthModal();
+    const b = createPreviewBundle(newName);
+    b.sheetNames = Array.from(new Set([...(monthData?.sheetNames || []), newName]));
+    applyMonthBundle(b, false, true);
+    return showToast(`Mode Preview: Tab "${newName}" & "${b.auditSheetName}" disimulasikan.`, 'info');
+  }
+
+  if (isGas()) {
+    google.script.run
+      .withSuccessHandler(b => { reset(); closeAddMonthModal(); applyMonthBundle(b, false, true); showToast(`Tab "${b.activeSheet}" & "${b.auditSheetName}" berhasil dibuat!`, 'success'); })
+      .withFailureHandler(e => { reset(); showToast('Gagal membuat sheet: ' + (e?.message || e), 'error'); })
+      .createNextMonthSheet(newName, tplName);
+    return;
+  }
+
+  try {
+    const b = await apiPost({ action: 'createNextMonthSheet', newSheetName: newName, templateSheetName: tplName });
+    reset(); closeAddMonthModal();
+    applyMonthBundle(b, false, true);
+    showToast(`Tab "${b.activeSheet}" & "${b.auditSheetName}" berhasil dibuat di Spreadsheet!`, 'success');
+  } catch (e) {
+    reset();
+    showToast('Gagal membuat sheet: ' + (e?.message || e), 'error');
+  }
+}
+
+/* ===== SINKRONISASI DATA ===== */
+function applyMonthBundle(bundle, notify, reloadForm = true) {
+  monthData = bundle;
+  if (bundle.dataHash) currentDataHash = bundle.dataHash;
+
+  const sel = $('sheetName');
+  sel.innerHTML = (bundle.sheetNames || []).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  sel.value = bundle.activeSheet;
+
+  const auditTab = bundle.auditSheetName || formatAuditTabName(bundle.activeSheet);
+  $('dashMonthLabel').textContent = bundle.activeSheet;
+  $('ppjaMonthLabel').textContent = bundle.activeSheet;
+  $('ppjaAuditTabLabel').textContent = auditTab;
+  $('syncInfoText').textContent = hasBackend()
+    ? `${autoSyncEnabled ? '2-Arah Aktif' : 'Tersinkron'} • ${bundle.syncedAt || ''}`
+    : 'Mode Preview Lokal';
+  $('ppjaSyncFeedback').className = 'ppja-sync-feedback';
+  updateAutoSyncUI();
+
+  recomputeAndRenderAll();
+  if (reloadForm) loadShiftFromMemory();
+  if (notify) showToast(`Data bulan ${bundle.activeSheet} berhasil disinkronkan.`, 'success');
+}
+
+async function syncFromServer(targetSheet, forceRefresh = true) {
+  const chosen = targetSheet !== undefined ? targetSheet : $('sheetName').value;
+  if (!hasBackend()) {
+    applyMonthBundle(createPreviewBundle(chosen || 'JANUARY 2027'), false, true);
+    return showToast('Mode Preview lokal aktif. Klik ikon roda gigi untuk menghubungkan Spreadsheet.', 'info');
+  }
+  setProgress(true);
+  const btn = $('btnSyncHeader');
+  if (btn) btn.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Memuat...';
+
+  const restoreBtn = () => {
+    setProgress(false);
+    if (btn) btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Sinkronkan';
+  };
+
+  if (isGas()) {
+    google.script.run
+      .withSuccessHandler(b => { restoreBtn(); applyMonthBundle(b, true, true); })
+      .withFailureHandler(e => { restoreBtn(); showToast('Gagal memuat data: ' + (e?.message || e), 'error'); })
+      .getMonthBundle(chosen, Boolean(forceRefresh));
+    return;
+  }
+
+  try {
+    const res = await apiGet({
+      action: 'getMonthBundle',
+      sheet: chosen || '',
+      force: forceRefresh ? '1' : '0'
+    });
+    restoreBtn();
+    $('remoteUpdateBanner').classList.remove('show');
+    applyMonthBundle(res.data, true, true);
+  } catch (e) {
+    restoreBtn();
+    $('syncPulseDot').className = 'pulse-dot warn';
+    showToast('Gagal memuat data: ' + (e?.message || e), 'error');
+  }
+}
+
+function onSheetChange() {
+  currentDataHash = '';
+  syncFromServer($('sheetName').value, true);
+}
+
+/* ===== KOMPUTASI MEMORI + LAZY RENDERING (ANTI-LAG) ===== */
+function summarizeMetric(vals) {
+  if (!vals?.length) return '-';
+  if (vals.every(v => /^\d+([.,]\d+)?\s*%$/.test(v))) {
+    const avg = vals.reduce((a, v) => a + parseFloat(v.replace('%','').replace(',','.')), 0) / vals.length;
+    return `Rata-rata ${avg.toFixed(1).replace(/\.0$/,'')}%`;
+  }
+  if (vals.every(v => /^\d+([.,]\d+)?$/.test(v))) {
+    const sum = vals.reduce((a, v) => a + parseFloat(v.replace(',','.')), 0);
+    const sStr = Number.isInteger(sum) ? String(sum) : sum.toFixed(1).replace(/\.0$/,'');
+    return `Total: ${sStr} (Rata-rata: ${(sum/vals.length).toFixed(1).replace(/\.0$/,'')})`;
+  }
+  const freq = {};
+  vals.forEach(v => { const k = v.toLowerCase().replace(/\s+/g,' '); (freq[k] ||= {label:v,count:0}).count++; });
+  return Object.values(freq).sort((a,b)=>b.count-a.count).map(x=>`${x.label}: ${x.count}`).join(', ');
+}
+
+function computeAnalytics() {
+  const rows = monthData?.rows || [], filledRows = [], roomTotals = {};
+  ruanganIds.forEach(id => roomTotals[id] = 0);
+  const shiftStats = {P:{baru:0,keluar:0,count:0},S:{baru:0,keluar:0,count:0},M:{baru:0,keluar:0,count:0}};
+  const dailyMap = {}, dateCountMap = {}, ppjaSet = new Set(), ppjaMap = {}, allCt = [], allApd = [];
+  const tot = {pAwal:0,baru:0,pindah:0,plg:0,paps:0,rujuk:0,plus:0,doa:0,sisaPasien:0,sisaRuangan:0};
+
+  rows.forEach(item => {
+    const p = item.pasien, r = item.ruangan;
+    const ct = String(p.cuciTangan||'').trim(), apd = String(p.penggunaanApd||'').trim(), ppja = String(p.ppja||'').trim();
+    if (ppja) ppjaSet.add(ppja.replace(/\s+/g,' '));
+
+    if (ppja || ct || apd) {
+      const k = ppja ? ppja.toLowerCase().replace(/\s+/g,' ') : '__UNASSIGNED__';
+      const e = (ppjaMap[k] ||= {key:k,name:ppja?ppja.replace(/\s+/g,' '):'(Belum Diisi Nama PPJA)',totalShift:0,P:0,S:0,M:0,ctValues:[],apdValues:[]});
+      e.totalShift++; e[item.shift]++;
+      if (ct) { e.ctValues.push(ct); allCt.push(ct); }
+      if (apd) { e.apdValues.push(apd); allApd.push(apd); }
+    }
+
+    const hasP = pasienNumIds.some(k => p[k] !== '' && p[k] !== null && p[k] !== undefined);
+    const hasR = ruanganIds.some(k => toNum(r[k]) > 0);
+    if (hasP || ct || apd || ppja || hasR || toNum(p.sisa) !== 0 || toNum(r.sisa) !== 0) {
+      const pAwal=toNum(p.pAwal), baru=toNum(p.baru), pindah=toNum(p.pindahRanap), plg=toNum(p.plg);
+      const paps=toNum(p.paps), rujuk=toNum(p.rujuk), plus=toNum(p.plus), doa=toNum(p.doa);
+      const keluar = pindah+plg+paps+rujuk+plus+doa, sisaP = (pAwal+baru)-keluar;
+      const rooms = {}; let totR = 0;
+      ruanganIds.forEach(id => { const v = toNum(r[id]); rooms[id]=v; roomTotals[id]+=v; totR+=v; });
+
+      tot.pAwal+=pAwal; tot.baru+=baru; tot.pindah+=pindah; tot.plg+=plg;
+      tot.paps+=paps; tot.rujuk+=rujuk; tot.plus+=plus; tot.doa+=doa;
+      tot.sisaPasien+=sisaP; tot.sisaRuangan+=totR;
+
+      shiftStats[item.shift].baru += baru; shiftStats[item.shift].keluar += keluar; shiftStats[item.shift].count++;
+      const d = (dailyMap[item.tgl] ||= {tgl:item.tgl,baru:0,keluar:0,maxSisa:0});
+      d.baru += baru; d.keluar += keluar; if (sisaP > d.maxSisa) d.maxSisa = sisaP;
+      dateCountMap[item.tgl] = (dateCountMap[item.tgl] || 0) + 1;
+
+      filledRows.push({tgl:item.tgl,shift:item.shift,pAwal,baru,pindah,plg,paps,rujuk,plus,doa,cuciTangan:ct,penggunaanApd:apd,ppja,sisaPasien:sisaP,sisaRuangan:totR,rooms});
+    }
+  });
+
+  return {
+    total: {...tot, filledShifts: filledRows.length},
+    roomTotals, shiftStats, dateCountMap, allCt, allApd, rows: filledRows,
+    dailyTrend: Object.values(dailyMap).sort((a,b)=>a.tgl-b.tgl),
+    ppjaList: Array.from(ppjaSet).sort(),
+    ppjaRecap: Object.values(ppjaMap).sort((a,b) => a.key==='__UNASSIGNED__' ? 1 : (b.key==='__UNASSIGNED__' ? -1 : (b.totalShift-a.totalShift || a.name.localeCompare(b.name))))
+  };
+}
+
+function recomputeAndRenderAll() {
+  analyticsCache = computeAnalytics();
+  $('ppjaSuggestions').innerHTML = analyticsCache.ppjaList.map(n => `<option value="${esc(n)}">`).join('');
+  populateRekapDateDropdown(analyticsCache.dateCountMap);
+  dirty.dashboard = true;
+  dirty.rekap = true;
+  renderActiveTab();
+}
+
+function renderActiveTab() {
+  if (!analyticsCache) return;
+  if (currentTab === 'dashboard' && dirty.dashboard) {
+    renderDashboard(analyticsCache);
+    dirty.dashboard = false;
+  } else if (currentTab === 'rekap' && dirty.rekap) {
+    renderPpjaRecapTable(analyticsCache);
+    renderRekapView();
+    dirty.rekap = false;
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['dashboard','input','rekap'].forEach(t => {
+    $('tab-' + t).classList.toggle('hidden', t !== tab);
+    $('nav-' + t).classList.toggle('active', t === tab);
+  });
+  $('stickyBar').classList.toggle('hidden', tab !== 'input');
+  renderActiveTab();
+}
+
+/* ===== TAB 1: DASHBOARD & CHART IN-PLACE ===== */
+function renderDashboard(res) {
+  const t = res.total;
+  const avgBaru = t.filledShifts ? (t.baru / t.filledShifts).toFixed(1) : 0;
+  const cards = [
+    ['#0284c7','#e0f2fe','fa-user-plus','Total Pasien Baru',t.baru.toLocaleString('id-ID'),`Rata-rata ${avgBaru} / shift`],
+    ['#059669','#d1fae5','fa-bed','Pindah / Rawat Inap',t.pindah.toLocaleString('id-ID'),'Masuk ruang perawatan'],
+    ['#0d9488','#ccfbf1','fa-house-medical','Pasien Pulang',t.plg.toLocaleString('id-ID'),`PAPS: ${t.paps} pasien`],
+    ['#ea580c','#ffedd5','fa-truck-medical','Pasien Rujuk',t.rujuk.toLocaleString('id-ID'),'Transfer fasilitas lain'],
+    ['#e11d48','#ffe4e6','fa-heart-pulse','PLUS &amp; DOA',(t.plus+t.doa).toLocaleString('id-ID'),`PLUS: ${t.plus} &bull; DOA: ${t.doa}`],
+    ['#7c3aed','#ede9fe','fa-hospital-user','Shift Terisi',`${t.filledShifts} <small style="font-size:13px;color:var(--muted);">/ 93</small>`,`PPJA Aktif: ${res.ppjaRecap.length} orang`]
+  ];
+  $('kpiGrid').innerHTML = cards.map(([c,s,ic,lbl,val,sub]) => `
+    <div class="kpi-card" style="--accent:${c};--accent-soft:${s};">
+      <div class="kpi-icon"><i class="fa-solid ${ic}"></i></div>
+      <div><div class="kpi-label">${lbl}</div><div class="kpi-val">${val}</div><div class="kpi-sub">${sub}</div></div>
+    </div>`).join('');
+  drawChartsSafe(res, 0);
+}
+
+function upsertChart(key, canvasId, cfg) {
+  if (charts[key]) {
+    charts[key].data = cfg.data;
+    charts[key].update('none');
+  } else {
+    charts[key] = new Chart($(canvasId), cfg);
+  }
+}
+
+function drawChartsSafe(res, tries) {
+  if (typeof Chart === 'undefined') {
+    if (tries < 30) setTimeout(() => drawChartsSafe(res, tries + 1), 150);
+    return;
+  }
+  const t = res.total, days = res.dailyTrend, ss = res.shiftStats;
+  const barOpts = { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}, scales:{y:{beginAtZero:true,grid:{color:'#f1f5f9'}},x:{grid:{display:false}}} };
+
+  upsertChart('daily', 'chartDaily', {
+    type:'bar',
+    data:{
+      labels: days.length ? days.map(d => 'Tgl ' + d.tgl) : ['Belum ada data'],
+      datasets:[
+        {label:'Pasien Baru',data:days.map(d=>d.baru),backgroundColor:'rgba(2,132,199,.82)',borderRadius:6},
+        {label:'Pasien Keluar',data:days.map(d=>d.keluar),backgroundColor:'rgba(16,185,129,.78)',borderRadius:6},
+        {label:'Puncak Sisa IGD',data:days.map(d=>d.maxSisa),type:'line',borderColor:'#7c3aed',backgroundColor:'#7c3aed',tension:.35,borderWidth:2.5,pointRadius:3}
+      ]
+    },
+    options: barOpts
+  });
+
+  upsertChart('disposisi', 'chartDisposisi', {
+    type:'doughnut',
+    data:{
+      labels:['Ranap','Pulang','PAPS','Rujuk','PLUS','DOA'],
+      datasets:[{data:[t.pindah,t.plg,t.paps,t.rujuk,t.plus,t.doa],backgroundColor:['#059669','#0ea5e9','#f59e0b','#f97316','#e11d48','#881337'],borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}}}
+  });
+
+  upsertChart('ruangan', 'chartRuangan', {
+    type:'bar',
+    data:{
+      labels:allRoomMeta.map(x=>x.short),
+      datasets:[{label:'Total Kebutuhan',data:allRoomMeta.map(x=>res.roomTotals[x.id]||0),backgroundColor:allRoomMeta.map(x=>x.color),borderRadius:6}]
+    },
+    options:{...barOpts, plugins:{legend:{display:false}}}
+  });
+
+  upsertChart('shift', 'chartShift', {
+    type:'bar',
+    data:{
+      labels:['Shift Pagi (P)','Shift Sore (S)','Shift Malam (M)'],
+      datasets:[
+        {label:'Total Pasien Baru',data:[ss.P.baru,ss.S.baru,ss.M.baru],backgroundColor:['#f59e0b','#f97316','#4f46e5'],borderRadius:8},
+        {label:'Total Pasien Keluar',data:[ss.P.keluar,ss.S.keluar,ss.M.keluar],backgroundColor:['#fde68a','#fed7aa','#c7d2fe'],borderRadius:8}
+      ]
+    },
+    options: barOpts
+  });
+}
+
+/* ===== TAB 2: INPUT SHIFT & VALIDASI ===== */
+const getSlotIdx = (tgl, shift) => (parseInt(tgl,10) - 1) * 3 + ({P:0,S:1,M:2}[shift] || 0);
+const valNum = id => { const v = Number($(id).value); return (isNaN(v) || v < 0) ? 0 : v; };
+const valText = id => String($(id).value || '').trim();
+
+function selectShift(s) { currentShift = s; updateShiftPills(); loadShiftFromMemory(); }
+function updateShiftPills() { document.querySelectorAll('.shift-pill').forEach(b => b.classList.toggle('active', b.dataset.shift === currentShift)); }
+function setHariIni() {
+  const n = new Date();
+  $('tgl').value = n.getDate(); currentShift = detectShift(n.getHours());
+  updateShiftPills(); loadShiftFromMemory();
+  showToast(`Beralih ke ${formatTanggalHariIndo(n.getDate(), $('sheetName').value)} • Shift ${currentShift}`, 'info');
+}
+function focusPpjaInput() { const el = $('ppja'); el.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>el.focus(),220); }
+
+function loadShiftFromMemory() {
+  const tgl = parseInt($('tgl').value, 10);
+  $('inputFullDateBadge').innerHTML = `<i class="fa-solid fa-calendar-day"></i> ${esc(formatTanggalHariIndo(tgl, $('sheetName').value))}`;
+  $('remoteUpdateBanner').classList.remove('show');
+  isFormDirty = false;
+  if (!monthData?.rows) return;
+  const idx = getSlotIdx(tgl, currentShift), item = monthData.rows[idx];
+  if (!item) return;
+
+  pasienIds.forEach(id => { const v = item.pasien[id]; $(id).value = (v === '' || v == null) ? '' : v; });
+  ruanganIds.forEach(id => { const v = item.ruangan[id]; $(id).value = (v === '' || v == null) ? '' : v; });
+
+  const banner = $('handoverBanner');
+  if (idx > 0) {
+    const prev = monthData.rows[idx - 1], p = prev.pasien;
+    if (pasienNumIds.some(k => p[k] !== '' && p[k] != null)) {
+      prevOperanVal = (toNum(p.pAwal)+toNum(p.baru)) - (toNum(p.pindahRanap)+toNum(p.plg)+toNum(p.paps)+toNum(p.rujuk)+toNum(p.plus)+toNum(p.doa));
+      $('prevShiftLabel').textContent = `Tgl ${prev.tgl} Shift ${{P:'Pagi',S:'Sore',M:'Malam'}[prev.shift]}`;
+      $('prevShiftVal').textContent = prevOperanVal;
+      banner.classList.add('show');
+    } else { prevOperanVal = null; banner.classList.remove('show'); }
+  } else { prevOperanVal = null; banner.classList.remove('show'); }
+
+  hitungPreview();
+  setSaveStatus('saved', `Tgl ${tgl} Shift ${currentShift} siap (Baris ${item.row})`);
+}
+
+function stepVal(id, delta) { const el = $(id); el.value = Math.max(0, (Number(el.value)||0) + delta); onFieldInput(); }
+function onFieldInput() { isFormDirty = true; hitungPreview(); setSaveStatus('dirty', 'Ada perubahan belum disimpan'); }
+
+function hitungPreview() {
+  const masuk = valNum('pAwal') + valNum('baru');
+  const keluar = valNum('pindahRanap') + valNum('plg') + valNum('paps') + valNum('rujuk') + valNum('plus') + valNum('doa');
+  const sisa = masuk - keluar;
+  const antrean = ruanganIds.reduce((s, id) => s + valNum(id), 0);
+  const diff = sisa - antrean;
+  const ppja = valText('ppja');
+  isPpjaFilled = ppja.length > 0;
+
+  $('liveMasuk').textContent = masuk;
+  $('liveKeluar').textContent = keluar;
+  $('previewSisaPasien').textContent = sisa;
+  $('previewAntreanRuangan').textContent = antrean;
+
+  $('tile-ppja').classList.toggle('field-missing', !isPpjaFilled);
+  $('tile-ppja').classList.toggle('field-valid', isPpjaFilled);
+  $('stickyPpjaChip').className = `balance-chip ${isPpjaFilled ? 'ok' : 'mismatch'} clickable`;
+  $('stickyPpjaChip').innerHTML = isPpjaFilled
+    ? `<i class="fa-solid fa-user-nurse"></i> PPJA: ${esc(ppja.length > 22 ? ppja.slice(0,22)+'…' : ppja)} ✓`
+    : `<i class="fa-solid fa-user-nurse"></i> PPJA: Wajib Diisi`;
+
+  const ppjaBtn = !isPpjaFilled ? `<button type="button" class="btn btn-rose-soft btn-sm" onclick="focusPpjaInput()"><i class="fa-solid fa-user-nurse"></i> Isi Nama PPJA</button>` : '';
+  const alertBox = $('validationAlert'), chip = $('stickyBalanceChip'), btn = $('btnSimpan');
+
+  if (sisa < 0) {
+    isDataBalanced = false;
+    $('liveSisaBox').classList.add('danger'); $('liveRoomBox').classList.add('danger');
+    $('roomMatchTag').textContent = 'TIDAK VALID';
+    alertBox.className = 'alert-box error';
+    alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-circle-exclamation"></i><span><strong>Tidak Dapat Disimpan!</strong> Pasien keluar (${keluar}) melebihi masuk (${masuk}), Sisa negatif (${sisa}).${!isPpjaFilled?' <strong>Nama PPJA Shift wajib diisi</strong>.':''}</span></div>${ppjaBtn}`;
+    chip.className = 'balance-chip mismatch'; chip.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Sisa Negatif (${sisa})`;
+    btn.disabled = true;
+  } else if (diff !== 0) {
+    isDataBalanced = false;
+    $('liveSisaBox').classList.remove('danger'); $('liveRoomBox').classList.add('danger');
+    const arah = diff > 0 ? `KURANG ${diff}` : `LEBIH ${Math.abs(diff)}`;
+    $('roomMatchTag').textContent = arah;
+    alertBox.className = 'alert-box error';
+    alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-scale-unbalanced"></i><span><strong>Sisa Pasien &amp; Antrean Harus Sama!</strong> Rincian ruangan ${diff>0?`kurang ${diff}`:`kelebihan ${Math.abs(diff)}`} pasien dari Sisa (${sisa}).${!isPpjaFilled?' <strong>Nama PPJA Shift</strong> juga wajib diisi.':''}</span></div>${ppjaBtn}`;
+    chip.className = 'balance-chip mismatch'; chip.innerHTML = `<i class="fa-solid fa-scale-unbalanced"></i> Sisa: ${sisa} &ne; Antrean: ${antrean} (${arah})`;
+    btn.disabled = true;
+  } else if (!isPpjaFilled) {
+    isDataBalanced = true;
+    $('liveSisaBox').classList.remove('danger'); $('liveRoomBox').classList.remove('danger');
+    $('roomMatchTag').textContent = 'SINKRON ✓';
+    alertBox.className = 'alert-box warn';
+    alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-user-nurse"></i><span><strong>Nama PPJA Shift Wajib Diisi!</strong> Sisa (${sisa}) &amp; Antrean (${antrean}) sudah sinkron. Isi Nama PPJA untuk menyimpan.</span></div>${ppjaBtn}`;
+    chip.className = 'balance-chip ok'; chip.innerHTML = `<i class="fa-solid fa-circle-check"></i> Sisa: ${sisa} = Antrean: ${antrean} (Sinkron)`;
+    btn.disabled = true;
+  } else {
+    isDataBalanced = true;
+    $('liveSisaBox').classList.remove('danger'); $('liveRoomBox').classList.remove('danger');
+    $('roomMatchTag').textContent = 'SINKRON ✓';
+    alertBox.className = 'alert-box success';
+    alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-circle-check"></i><span><strong>Siap Disimpan!</strong> Sisa Pasien (${sisa}) sinkron dengan Total Antrean Ruangan (${antrean}) &amp; PPJA: <strong>${esc(ppja)}</strong>.</span></div>`;
+    chip.className = 'balance-chip ok'; chip.innerHTML = `<i class="fa-solid fa-circle-check"></i> Sisa: ${sisa} = Antrean: ${antrean} (Sinkron)`;
+    btn.disabled = false;
+  }
+}
+
+function setSaveStatus(state, text) {
+  const el = $('saveStatus');
+  el.className = 'save-status ' + state;
+  el.innerHTML = `<i class="fa-solid ${state==='dirty'?'fa-pen-to-square':(state==='saved'?'fa-circle-check':'fa-circle-info')}"></i> ${text}`;
+}
+
+function terapkanOperan() {
+  if (prevOperanVal === null) return;
+  $('pAwal').value = prevOperanVal; onFieldInput();
+  showToast(`P. Awal diisi ${prevOperanVal} pasien dari operan shift sebelumnya.`, 'success');
+}
+
+const resetForm = () => $('modalResetForm').classList.add('show');
+const closeResetModal = () => $('modalResetForm').classList.remove('show');
+function confirmResetForm() {
+  closeResetModal();
+  [...pasienIds,...ruanganIds].forEach(id => $(id).value = '');
+  onFieldInput(); showToast('Isian form berhasil dikosongkan.', 'info');
+}
+
+async function simpanData() {
+  hitungPreview();
+  if (!isDataBalanced) return showToast('Gagal menyimpan: Sisa Pasien dan Total Antrean Ruangan harus sama!', 'error');
+  if (!isPpjaFilled) { focusPpjaInput(); return showToast('Gagal menyimpan: Nama PPJA Shift wajib diisi!', 'error'); }
+
+  const btn = $('btnSimpan'), tgl = $('tgl').value;
+  const payload = { sheetName:$('sheetName').value, tgl, shift:currentShift, pasien:{}, ruangan:{} };
+  pasienNumIds.forEach(id => payload.pasien[id] = $(id).value);
+  pasienTextIds.forEach(id => payload.pasien[id] = valText(id));
+  ruanganIds.forEach(id => payload.ruangan[id] = $(id).value);
+
+  const doneUI = () => { setProgress(false); isSaving = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan ke Spreadsheet'; };
+  const finishSave = (res) => {
+    isFormDirty = false;
+    $('remoteUpdateBanner').classList.remove('show');
+    if (res.bundle) {
+      applyMonthBundle(res.bundle, false, true);
+    } else {
+      const idx = getSlotIdx(tgl, currentShift);
+      if (monthData?.rows[idx]) {
+        pasienNumIds.forEach(id => { const v = payload.pasien[id]; monthData.rows[idx].pasien[id] = (v === '' || v == null) ? '' : Number(v); });
+        pasienTextIds.forEach(id => monthData.rows[idx].pasien[id] = payload.pasien[id]);
+        monthData.rows[idx].pasien.sisa = res.sisaPasien;
+        ruanganIds.forEach(id => { const v = payload.ruangan[id]; monthData.rows[idx].ruangan[id] = (v === '' || v == null) ? '' : Number(v); });
+        monthData.rows[idx].ruangan.sisa = res.sisaRuangan;
+      }
+      if (res.dataHash) currentDataHash = res.dataHash;
+      if (res.syncedAt) $('syncInfoText').textContent = `${autoSyncEnabled ? '2-Arah Aktif' : 'Tersinkron'} • ${res.syncedAt}`;
+      if (res.auditSheetName) $('ppjaAuditTabLabel').textContent = res.auditSheetName;
+      hitungPreview(); recomputeAndRenderAll();
+    }
+    setSaveStatus('saved', `Tersimpan (${res.syncedAt || new Date().toLocaleTimeString('id-ID')})`);
+    showToast(res.message, 'success');
+  };
+
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...'; setProgress(true); isSaving = true;
+
+  if (!hasBackend()) {
+    doneUI();
+    const sisa = (valNum('pAwal')+valNum('baru')) - (valNum('pindahRanap')+valNum('plg')+valNum('paps')+valNum('rujuk')+valNum('plus')+valNum('doa'));
+    return finishSave({
+      sisaPasien: sisa, sisaRuangan: sisa,
+      syncedAt: new Date().toLocaleTimeString('id-ID'),
+      auditSheetName: formatAuditTabName(payload.sheetName),
+      message: `Mode Preview: Tgl ${tgl} Shift ${currentShift} tersimpan lokal.`
+    });
+  }
+
+  if (isGas()) {
+    google.script.run
+      .withSuccessHandler(res => { doneUI(); finishSave(res); })
+      .withFailureHandler(err => { doneUI(); hitungPreview(); showToast(err?.message || String(err), 'error'); })
+      .saveShiftData(payload);
+    return;
+  }
+
+  try {
+    const res = await apiPost({ action: 'saveShiftData', payload });
+    doneUI();
+    finishSave(res);
+  } catch (err) {
+    doneUI();
+    hitungPreview();
+    showToast(err?.message || String(err), 'error');
+  }
+}
+
+/* ===== TAB 3: REKAP, AUDIT PPJA & RIWAYAT ===== */
+function populateRekapDateDropdown(map) {
+  const sel = $('filterTglRekap'), prev = sel.value || 'ALL';
+  let html = `<option value="ALL">Semua Tanggal (${Object.keys(map).length} hari terisi)</option>`;
+  for (let d = 1; d <= 31; d++) html += `<option value="${d}">Tanggal ${d}${map[d] ? ` — ${map[d]} shift terisi` : ' (Kosong)'}</option>`;
+  sel.innerHTML = html; sel.value = prev;
+}
+
+function pilihRekapHariIni() { $('filterTglRekap').value = String(new Date().getDate()); renderRekapView(); }
+function resetRekapFilter() {
+  $('filterTglRekap').value = 'ALL'; rekapShiftFilter = 'ALL';
+  document.querySelectorAll('.filter-shift-btn').forEach(b => { const a = b.dataset.f === 'ALL'; b.classList.toggle('btn-primary', a); b.classList.toggle('btn-soft', !a); });
+  renderRekapView();
+}
+function setRekapShiftFilter(s, btn) {
+  rekapShiftFilter = s;
+  document.querySelectorAll('.filter-shift-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-soft'); });
+  btn.classList.replace('btn-soft', 'btn-primary');
+  renderRekapView();
+}
+function toggleRekapTableMode() {
+  rekapFullCols = !rekapFullCols;
+  $('btnToggleRoomCols').innerHTML = rekapFullCols
+    ? '<i class="fa-solid fa-compress"></i> Kembali ke Mode Ringkas'
+    : '<i class="fa-solid fa-table-columns"></i> Tampilkan 15 Kolom Ruangan';
+  renderRekapView();
+}
+
+function getFilteredRekapRows() {
+  if (!analyticsCache) return [];
+  const t = $('filterTglRekap').value || 'ALL';
+  return analyticsCache.rows.filter(r => (t === 'ALL' || String(r.tgl) === String(t)) && (rekapShiftFilter === 'ALL' || r.shift === rekapShiftFilter));
+}
+
+function renderPpjaRecapTable(res) {
+  const list = res.ppjaRecap || [];
+  $('ppjaCountBadge').textContent = `${list.length} PPJA Tercatat`;
+  if (!list.length) {
+    $('ppjaRecapBody').innerHTML = `<tr><td colspan="6" style="padding:24px;color:var(--muted);">Belum ada data Nama PPJA / Cuci Tangan / Penggunaan APD pada bulan ini.</td></tr>`;
+    return;
+  }
+  const totS = list.reduce((s,x)=>s+x.totalShift,0), totP = list.reduce((s,x)=>s+x.P,0), totSo = list.reduce((s,x)=>s+x.S,0), totM = list.reduce((s,x)=>s+x.M,0);
+  const barCell = (vals, tot, color, icon) => {
+    const pct = tot ? Math.round((vals.length / tot) * 100) : 0;
+    return `<div class="mini-bar-wrap"><div class="mini-bar-top"><span style="color:${color};"><i class="fa-solid ${icon}"></i> ${vals.length}/${tot} shift</span><span style="color:${color};">${pct}%</span></div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%;background:${color};"></div></div><div class="metric-summary-txt">${esc(summarizeMetric(vals))}</div></div>`;
+  };
+  const body = list.map((x,i) => `
+    <tr>
+      <td><strong>${i+1}</strong></td>
+      <td style="text-align:left;"><span class="badge ${x.key==='__UNASSIGNED__'?'badge-room-warn':'badge-ppja'}"><i class="fa-solid ${x.key==='__UNASSIGNED__'?'fa-circle-question':'fa-user-nurse'}"></i> ${esc(x.name)}</span></td>
+      <td><strong>${x.totalShift}</strong></td>
+      <td><span class="badge badge-P">${x.P}P</span> <span class="badge badge-S">${x.S}S</span> <span class="badge badge-M">${x.M}M</span></td>
+      <td>${barCell(x.ctValues, x.totalShift, '#0891b2', 'fa-hands-bubbles')}</td>
+      <td>${barCell(x.apdValues, x.totalShift, '#4f46e5', 'fa-mask-face')}</td>
+    </tr>`).join('');
+
+  const gCt = totS ? Math.round((res.allCt.length/totS)*100) : 0;
+  const gApd = totS ? Math.round((res.allApd.length/totS)*100) : 0;
+  $('ppjaRecapBody').innerHTML = body + `
+    <tr class="total-row">
+      <td></td><td style="text-align:left;">TOTAL KESELURUHAN BULAN INI</td><td>${totS}</td><td>${totP}P / ${totSo}S / ${totM}M</td>
+      <td style="text-align:left;">${res.allCt.length}/${totS} shift (${gCt}%)<br><small>${esc(summarizeMetric(res.allCt))}</small></td>
+      <td style="text-align:left;">${res.allApd.length}/${totS} shift (${gApd}%)<br><small>${esc(summarizeMetric(res.allApd))}</small></td>
+    </tr>`;
+}
+
+async function tulisRekapPpjaKeSheet() {
+  const sheetName = $('sheetName').value;
+  if (!sheetName) return showToast('Pilih bulan / sheet terlebih dahulu.', 'error');
+  const btn = $('btnSyncPpjaSheet'), fb = $('ppjaSyncFeedback');
+  const reset = () => { setProgress(false); isSaving = false; btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-excel"></i> Tulis ke Tab Audit'; };
+  const setFb = (type, html) => { fb.className = 'ppja-sync-feedback ' + type; fb.innerHTML = html; };
+
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menulis Tab Audit...'; setProgress(true); setFb('', ''); isSaving = true;
+  if (!hasBackend()) { reset(); setFb('err', '<i class="fa-solid fa-circle-xmark"></i> Hubungkan URL Apps Script dulu melalui ikon Pengaturan (⚙️).'); return; }
+
+  const onSuccess = res => {
+    reset();
+    if (res?.syncedAt) $('syncInfoText').textContent = `${autoSyncEnabled ? '2-Arah Aktif' : 'Tersinkron'} • ${res.syncedAt}`;
+    if (res?.auditSheetName) $('ppjaAuditTabLabel').textContent = res.auditSheetName;
+    const m = res?.message || 'Rekap Audit PPJA berhasil ditulis.';
+    setFb('ok', `<i class="fa-solid fa-circle-check"></i> ${esc(m)}`); showToast(m, 'success');
+  };
+  const onError = err => {
+    reset();
+    const m = err?.message || String(err);
+    setFb('err', `<i class="fa-solid fa-circle-xmark"></i> Gagal: ${esc(m)}`); showToast('Gagal menulis Tab Audit: ' + m, 'error');
+  };
+
+  if (isGas()) {
+    google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onError).syncPpjaRecapToSheet(sheetName);
+    return;
+  }
+  try {
+    const res = await apiPost({ action: 'syncPpjaRecapToSheet', sheetName });
+    onSuccess(res);
+  } catch (err) {
+    onError(err);
+  }
+}
+
+function renderRekapView() {
+  if (!analyticsCache) return;
+  const rows = getFilteredRekapRows(), selTgl = $('filterTglRekap').value || 'ALL';
+  const shiftTxt = {ALL:'Semua Shift',P:'Shift Pagi',S:'Shift Sore',M:'Shift Malam'}[rekapShiftFilter];
+  const tglTxt = selTgl === 'ALL' ? 'Semua Tanggal' : `Tanggal ${selTgl}`;
+  $('rekapScopeLabel').textContent = `${tglTxt} • ${shiftTxt} (${rows.length} laporan shift)`;
+
+  const s = {baru:0,pindah:0,plg:0,paps:0,rujuk:0,pd:0};
+  rows.forEach(r => { s.baru+=r.baru; s.pindah+=r.pindah; s.plg+=r.plg; s.paps+=r.paps; s.rujuk+=r.rujuk; s.pd+=(r.plus+r.doa); });
+
+  const targetPool = rekapShiftFilter === 'ALL' ? rows.filter(r => r.shift === 'M') : rows;
+  const last = targetPool[targetPool.length - 1];
+  const sisaSub = last
+    ? (rekapShiftFilter === 'ALL' ? (selTgl==='ALL' ? `Shift Malam terakhir (Tgl ${last.tgl})` : `Shift Malam • Tgl ${last.tgl}`) : (selTgl==='ALL' ? `${shiftTxt} terakhir (Tgl ${last.tgl})` : `${shiftTxt} • Tgl ${last.tgl}`))
+    : (rekapShiftFilter === 'ALL' ? 'Shift Malam belum terisi' : 'Belum ada data');
+
+  $('rekapMiniKpi').innerHTML = `
+    <div class="mini-stat" style="--ms-color:#0284c7;"><div class="ms-lbl">Pasien Baru</div><div class="ms-val">${s.baru}</div></div>
+    <div class="mini-stat" style="--ms-color:#059669;"><div class="ms-lbl">Pindah / Ranap</div><div class="ms-val">${s.pindah}</div></div>
+    <div class="mini-stat" style="--ms-color:#0d9488;"><div class="ms-lbl">Pulang / PAPS</div><div class="ms-val">${s.plg} <small style="font-size:12px;color:var(--muted);">/ ${s.paps}</small></div></div>
+    <div class="mini-stat" style="--ms-color:#ea580c;"><div class="ms-lbl">Rujuk</div><div class="ms-val">${s.rujuk}</div></div>
+    <div class="mini-stat" style="--ms-color:#e11d48;"><div class="ms-lbl">PLUS + DOA</div><div class="ms-val">${s.pd}</div></div>
+    <div class="mini-stat" style="--ms-color:#7c3aed;"><div class="ms-lbl">Sisa Akhir / Antrean</div><div class="ms-val">${last?`${last.sisaPasien} <small style="font-size:12px;color:var(--muted);">/ ${last.sisaRuangan}</small>`:`<span style="color:var(--muted);">- / -</span>`}</div><div class="ms-sub"><i class="fa-solid fa-moon" style="color:#4f46e5;"></i> ${sisaSub}</div></div>`;
+
+  const sIc = {P:'fa-sun',S:'fa-cloud-sun',M:'fa-moon'};
+  const badgeR = r => r.sisaPasien === r.sisaRuangan
+    ? `<span class="badge badge-room-ok">${r.sisaRuangan} <i class="fa-solid fa-check"></i></span>`
+    : `<span class="badge badge-room-warn">${r.sisaRuangan} <i class="fa-solid fa-triangle-exclamation"></i></span>`;
+
+  if (!rekapFullCols) {
+    $('rekapThead').innerHTML = `<tr><th>Tgl</th><th>Shift</th><th>P. Awal</th><th>Baru</th><th>Ranap</th><th>Pulang</th><th>PAPS</th><th>Rujuk</th><th>PLUS/DOA</th><th>Sisa Pasien</th><th>Antrean</th><th style="text-align:left;">Rincian Kebutuhan Ruangan</th><th class="no-print">Aksi</th></tr>`;
+    $('rekapBody').innerHTML = rows.length ? rows.map(r => {
+      const tags = allRoomMeta.filter(m => (r.rooms[m.id]||0) > 0).map(m => `<span class="room-tag" style="--rt-color:${m.color};--rt-soft:${m.soft};"><i class="fa-solid ${m.icon}"></i> ${m.short}: ${r.rooms[m.id]}</span>`).join('');
+      return `<tr>
+        <td><strong>Tgl ${r.tgl}</strong></td>
+        <td><span class="badge badge-${r.shift}"><i class="fa-solid ${sIc[r.shift]}"></i> ${r.shift}</span></td>
+        <td>${r.pAwal}</td><td><strong style="color:var(--blue);">${r.baru}</strong></td>
+        <td style="color:var(--emerald);font-weight:700;">${r.pindah}</td><td>${r.plg}</td><td>${r.paps}</td><td>${r.rujuk}</td>
+        <td style="color:${(r.plus+r.doa)>0?'var(--rose)':'var(--muted)'};font-weight:700;">${r.plus}/${r.doa}</td>
+        <td><span class="badge badge-sisa">${r.sisaPasien}</span></td><td>${badgeR(r)}</td>
+        <td><div class="room-tags-cell">${tags || '<span style="color:var(--muted);font-size:11.5px;">Tidak ada antrean (0)</span>'}</div></td>
+        <td class="no-print"><button class="btn btn-soft btn-sm" onclick="editFromRekap(${r.tgl},'${r.shift}')"><i class="fa-solid fa-pen-to-square" style="color:var(--blue);"></i> Edit</button></td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="13" style="padding:26px;color:var(--muted);">Tidak ada data laporan shift pada filter <strong>${tglTxt} (${shiftTxt})</strong>.</td></tr>`;
+  } else {
+    $('rekapThead').innerHTML = `<tr><th>Tgl</th><th>Shift</th><th>Sisa</th><th>Antrean</th>${allRoomMeta.map(m=>`<th style="color:${m.color};">${m.short}</th>`).join('')}<th class="no-print">Aksi</th></tr>`;
+    $('rekapBody').innerHTML = rows.length ? rows.map(r => `
+      <tr>
+        <td><strong>Tgl ${r.tgl}</strong></td><td><span class="badge badge-${r.shift}">${r.shift}</span></td>
+        <td><span class="badge badge-sisa">${r.sisaPasien}</span></td><td>${badgeR(r)}</td>
+        ${allRoomMeta.map(m => { const v = r.rooms[m.id]||0; return `<td style="font-weight:${v?800:400};color:${v?m.color:'#cbd5e1'};background:${v?m.soft:'transparent'};">${v}</td>`; }).join('')}
+        <td class="no-print"><button class="btn btn-soft btn-sm" onclick="editFromRekap(${r.tgl},'${r.shift}')"><i class="fa-solid fa-pen-to-square" style="color:var(--blue);"></i></button></td>
+      </tr>`).join('') : `<tr><td colspan="${5+allRoomMeta.length}" style="padding:26px;color:var(--muted);">Tidak ada data laporan shift pada filter ini.</td></tr>`;
+  }
+}
+
+function editFromRekap(tgl, shift) {
+  $('tgl').value = tgl; currentShift = shift; updateShiftPills();
+  switchTab('input'); loadShiftFromMemory(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===== WHATSAPP & EXPORT CSV ===== */
+function salinLaporanWA() {
+  hitungPreview();
+  if (!isDataBalanced) return showToast('Samakan dulu Sisa Pasien dan Total Antrean Ruangan.', 'error');
+  if (!isPpjaFilled) { focusPpjaInput(); return showToast('Isi dulu Nama PPJA Shift sebelum menyalin laporan WA.', 'error'); }
+
+  const masuk = valNum('pAwal') + valNum('baru');
+  const keluar = valNum('pindahRanap')+valNum('plg')+valNum('paps')+valNum('rujuk')+valNum('plus')+valNum('doa');
+  const sisa = masuk - keluar, totalAntrean = ruanganIds.reduce((s,id)=>s+valNum(id),0);
+  const rooms = allRoomMeta.map(m => ({l:m.label,v:valNum(m.id)})).filter(x=>x.v>0).map(x=>`• ${x.l}: ${x.v}`).join('\n');
+
+  const text = `*LAPORAN OPERAN SHIFT IGD* 🏥
+📅 Tanggal/Hari: ${formatTanggalHariIndo($('tgl').value, $('sheetName').value)}
+🕒 Shift: ${{P:'PAGI (P)',S:'SORE (S)',M:'MALAM (M)'}[currentShift]}
+👩‍⚕️ PPJA Shift: ${valText('ppja')}
+
+*1. PERGERAKAN PASIEN*
+• Pasien Awal: ${valNum('pAwal')}
+• Pasien Baru: ${valNum('baru')}
+• Pindah / Ranap: ${valNum('pindahRanap')}
+• Pulang: ${valNum('plg')}
+• PAPS: ${valNum('paps')}
+• Rujuk: ${valNum('rujuk')}
+• PLUS: ${valNum('plus')} | DOA: ${valNum('doa')}
+👉 *SISA PASIEN IGD: ${sisa}*
+
+*2. RINCIAN ANTREAN RUANGAN (Total: ${totalAntrean})*
+${rooms || '• Tidak ada antrean ruangan (0)'}
+
+_Dikirim via IGD Smart Dashboard (Sinkron ✓)_`;
+
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('Laporan format WhatsApp berhasil disalin!', 'success');
+  };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(()=>showToast('Laporan format WhatsApp berhasil disalin! Siap ditempel ke grup.','success')).catch(fallback);
+  else fallback();
+}
+
+const csvCell = v => { const s = String(v ?? ''); return /[,"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+function downloadCsv(filename, lines) {
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+}
+
+function exportCSV() {
+  const rows = getFilteredRekapRows();
+  if (!rows.length) return showToast('Belum ada data pada filter aktif untuk diekspor.', 'error');
+  const lines = [['Tanggal','Shift','P.Awal','Baru','Pindah/Ranap','Pulang','PAPS','Rujuk','PLUS','DOA','Sisa Pasien','Cuci Tangan','Penggunaan APD','PPJA','Total Antrean','Status',...allRoomMeta.map(m=>m.label)].map(csvCell).join(',')];
+  rows.forEach(r => lines.push([r.tgl,r.shift,r.pAwal,r.baru,r.pindah,r.plg,r.paps,r.rujuk,r.plus,r.doa,r.sisaPasien,r.cuciTangan,r.penggunaanApd,r.ppja,r.sisaRuangan,r.sisaPasien===r.sisaRuangan?'SINKRON':'SELISIH',...allRoomMeta.map(m=>r.rooms[m.id]||0)].map(csvCell).join(',')));
+  downloadCsv(`Rekap_IGD_${$('sheetName').value.replace(/\s+/g,'_')}.csv`, lines);
+  showToast('File CSV lengkap berhasil diunduh.', 'success');
+}
+
+function exportPpjaCSV() {
+  const list = analyticsCache?.ppjaRecap || [];
+  if (!list.length) return showToast('Belum ada data PPJA untuk diekspor.', 'error');
+  const lines = [['No','Nama PPJA','Total Shift','Pagi (P)','Sore (S)','Malam (M)','Cuci Tangan (Terisi)','Rekap Cuci Tangan','Penggunaan APD (Terisi)','Rekap Penggunaan APD'].map(csvCell).join(',')];
+  list.forEach((x,i) => {
+    const ctP = x.totalShift ? Math.round((x.ctValues.length/x.totalShift)*100) : 0;
+    const apdP = x.totalShift ? Math.round((x.apdValues.length/x.totalShift)*100) : 0;
+    lines.push([i+1,x.name,x.totalShift,x.P,x.S,x.M,`${x.ctValues.length}/${x.totalShift} (${ctP}%)`,summarizeMetric(x.ctValues),`${x.apdValues.length}/${x.totalShift} (${apdP}%)`,summarizeMetric(x.apdValues)].map(csvCell).join(','));
+  });
+  const lbl = $('ppjaAuditTabLabel').textContent || 'Audit_PPJA';
+  downloadCsv(`${lbl.replace(/\s+/g,'_')}.csv`, lines);
+  showToast(`File CSV ${lbl} berhasil diunduh.`, 'success');
+}
+
+/* ===== UTILITAS UI ===== */
+const setProgress = show => $('topProgress').classList.toggle('show', show);
+let toastTimer = null;
+function showToast(msg, type = 'info') {
+  const el = $('toast');
+  el.innerHTML = `<i class="fa-solid ${type==='success'?'fa-circle-check':(type==='error'?'fa-circle-xmark':'fa-circle-info')}"></i> <span>${msg}</span>`;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+}
+</script>
+</body>
+</html>
