@@ -22,7 +22,8 @@
       --radius:16px; --shadow:0 4px 20px rgba(15,23,42,.06);
     }
     * { box-sizing:border-box; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:124px; overflow-x:hidden; }
+    html, body { width:100%; max-width:100%; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:130px; }
     .hidden { display:none !important; }
 
     /* Top Progress Bar */
@@ -240,6 +241,18 @@
     .ms-val { font-size:20px; font-weight:800; margin-top:2px; }
     .ms-sub { font-size:10.5px; font-weight:600; color:var(--muted); margin-top:3px; }
 
+    /* Collapsible / Dropdown Card (Audit PPJA) */
+    .collapsible-card .collapsible-head { cursor:pointer; user-select:none; border-radius:10px; transition:background .18s ease, margin .2s ease, padding .2s ease; }
+    .collapsible-card .collapsible-head:hover { background:#f8fafc; }
+    .collapsible-card.collapsed .collapsible-head { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .collapsible-title-wrap { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .collapse-hint { font-size:11.5px; font-weight:700; color:var(--muted); display:inline-flex; align-items:center; gap:5px; }
+    .collapse-chevron-btn { width:34px; height:34px; border-radius:10px; border:1px solid var(--border); background:#f8fafc; color:#475569; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:transform .25s ease, background .2s ease, color .2s ease; flex-shrink:0; }
+    .collapse-chevron-btn:hover { background:var(--purple-soft); color:var(--purple); border-color:#c4b5fd; }
+    .collapsible-card:not(.collapsed) .collapse-chevron-btn { transform:rotate(180deg); background:var(--purple-soft); color:var(--purple); border-color:#c4b5fd; }
+    .collapsible-body { display:grid; grid-template-rows:1fr; opacity:1; transition:grid-template-rows .28s ease, opacity .22s ease, margin-top .22s ease; }
+    .collapsible-body-inner { overflow:hidden; }
+    .collapsible-card.collapsed .collapsible-body { grid-template-rows:0fr; opacity:0; pointer-events:none; }
     .ppja-info-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(90deg,#f5f3ff,#ecfeff); border:1px solid #c4b5fd; border-radius:12px; padding:10px 14px; margin-bottom:12px; font-size:12px; color:#4c1d95; }
     .ppja-sync-feedback { display:none; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-size:12.5px; font-weight:700; align-items:center; gap:8px; }
     .ppja-sync-feedback.ok { display:flex; background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
@@ -265,7 +278,7 @@
     .room-tag { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:8px; font-size:11px; font-weight:700; background:var(--rt-soft,#f1f5f9); color:var(--rt-color,#334155); border:1px solid rgba(15,23,42,.06); white-space:nowrap; }
 
     /* Modals & Multi-Device Share Box */
-    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:3000; display:none; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:3000; display:none; align-items:flex-start; justify-content:center; padding:24px 16px; overflow-y:auto; }
     .modal-backdrop.show { display:flex; }
     .modal-card { background:#fff; border-radius:18px; width:100%; max-width:540px; box-shadow:0 20px 50px rgba(15,23,42,.25); overflow:hidden; margin:auto; }
     .modal-card.modal-wide { max-width:860px; }
@@ -650,7 +663,7 @@
     <div class="card" id="cardRekapTunggu">
       <div class="card-header">
         <h3 class="card-title"><span class="title-icon" style="background:var(--purple-soft);color:var(--purple);"><i class="fa-solid fa-hourglass-half"></i></span> 3. Rekapitulasi Kebutuhan Rawat Inap &amp; Lama Menunggu IGD</h3>
-        <span style="font-size:12px;color:var(--muted);font-weight:600;"><i class="fa-solid fa-database" style="color:var(--purple);"></i> Tersimpan 2-arah di Kolom AH &bull; Jika diisi wajib sinkron dengan Sisa Pasien</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;"><i class="fa-solid fa-table-columns" style="color:var(--purple);"></i> Tampil rapi di <strong>Kolom AH</strong> (data 2-arah tersimpan di Kolom AI tersembunyi)</span>
       </div>
 
       <div class="rt-toolbar">
@@ -662,6 +675,7 @@
         <div class="rt-actions">
           <button type="button" class="btn btn-primary btn-sm" onclick="tarikDariAntreanRuangan()"><i class="fa-solid fa-wand-magic-sparkles"></i> Tarik dari Antrean Ruangan</button>
           <button type="button" class="btn btn-purple btn-sm" onclick="openRekapRanapModal()"><i class="fa-solid fa-file-medical"></i> Preview / Cetak Formulir</button>
+          <button type="button" class="btn btn-amber btn-sm" id="btnTidyAhCol" onclick="rapikanKolomAhSheet()" title="Rapikan format teks, lebar & border Kolom AH di Google Sheets bulan ini"><i class="fa-solid fa-wand-sparkles"></i> Rapikan Kolom AH</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="clearRekapTunggu()"><i class="fa-solid fa-broom"></i> Kosongkan Rincian</button>
         </div>
       </div>
@@ -742,29 +756,40 @@
       <div class="rekap-mini-kpi" id="rekapMiniKpi"></div>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title"><span class="title-icon" style="background:var(--purple-soft);color:var(--purple);"><i class="fa-solid fa-user-nurse"></i></span> Audit Bulanan Cuci Tangan &amp; Penggunaan APD per Nama PPJA</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;" class="no-print">
-          <button class="btn btn-amber btn-sm" onclick="exportPpjaCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV Audit</button>
-          <button class="btn btn-success btn-sm" id="btnSyncPpjaSheet" onclick="tulisRekapPpjaKeSheet()"><i class="fa-solid fa-file-excel"></i> Tulis ke Tab Audit</button>
+    <div class="card collapsible-card collapsed" id="cardPpjaAudit">
+      <div class="card-header collapsible-head" role="button" tabindex="0" aria-expanded="false" aria-controls="ppjaAuditBody" onclick="togglePpjaAuditCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePpjaAuditCard();}">
+        <div class="collapsible-title-wrap">
+          <h3 class="card-title"><span class="title-icon" style="background:var(--purple-soft);color:var(--purple);"><i class="fa-solid fa-user-nurse"></i></span> Audit Bulanan Cuci Tangan &amp; Penggunaan APD per Nama PPJA</h3>
+          <span class="badge badge-ppja" id="ppjaHeaderCountBadge">0 PPJA</span>
+          <span class="collapse-hint no-print" id="ppjaCollapseHint"><i class="fa-regular fa-hand-pointer"></i> Klik untuk tampilkan</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;" class="no-print" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-amber btn-sm" onclick="exportPpjaCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV Audit</button>
+          <button type="button" class="btn btn-success btn-sm" id="btnSyncPpjaSheet" onclick="tulisRekapPpjaKeSheet()"><i class="fa-solid fa-file-excel"></i> Tulis ke Tab Audit</button>
+          <button type="button" class="collapse-chevron-btn" id="btnTogglePpjaChevron" onclick="togglePpjaAuditCard()" aria-label="Buka atau tutup tabel Audit Bulanan PPJA" aria-expanded="false">
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
         </div>
       </div>
-      <div class="ppja-info-strip">
-        <div><i class="fa-solid fa-layer-group"></i> Rekap bulan <strong><span id="ppjaMonthLabel">-</span></strong>: <strong style="background:#ede9fe;color:#6d28d9;padding:2px 8px;border-radius:6px;" id="ppjaAuditTabLabel">Audit -</strong></div>
-        <span class="badge badge-ppja" id="ppjaCountBadge">0 PPJA Tercatat</span>
-      </div>
-      <div id="ppjaSyncFeedback" class="ppja-sync-feedback"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th><th style="text-align:left;">Nama PPJA</th><th>Total Shift</th><th>P / S / M</th>
-              <th style="text-align:left;">Cuci Tangan</th><th style="text-align:left;">Penggunaan APD</th>
-            </tr>
-          </thead>
-          <tbody id="ppjaRecapBody"><tr><td colspan="6" style="padding:22px;color:var(--muted);">Belum ada data PPJA pada bulan ini.</td></tr></tbody>
-        </table>
+      <div class="collapsible-body" id="ppjaAuditBody">
+        <div class="collapsible-body-inner">
+          <div class="ppja-info-strip">
+            <div><i class="fa-solid fa-layer-group"></i> Rekap bulan <strong><span id="ppjaMonthLabel">-</span></strong>: <strong style="background:#ede9fe;color:#6d28d9;padding:2px 8px;border-radius:6px;" id="ppjaAuditTabLabel">Audit -</strong></div>
+            <span class="badge badge-ppja" id="ppjaCountBadge">0 PPJA Tercatat</span>
+          </div>
+          <div id="ppjaSyncFeedback" class="ppja-sync-feedback"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th><th style="text-align:left;">Nama PPJA</th><th>Total Shift</th><th>P / S / M</th>
+                  <th style="text-align:left;">Cuci Tangan</th><th style="text-align:left;">Penggunaan APD</th>
+                </tr>
+              </thead>
+              <tbody id="ppjaRecapBody"><tr><td colspan="6" style="padding:22px;color:var(--muted);">Belum ada data PPJA pada bulan ini.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -794,7 +819,22 @@ const LS_SYNC_MS          = 'IGD_GAS_SYNC_MS';
 const LS_DEFAULT_SNAPSHOT = 'IGD_GAS_DEFAULT_SNAPSHOT';
 
 const $ = id => document.getElementById(id);
-const isGas = () => typeof google !== 'undefined' && google.script && google.script.run;
+const isGas = () => Boolean(typeof google !== 'undefined' && google.script && google.script.run);
+function validateGasExecUrl(rawUrl) {
+  const u = String(rawUrl || '').trim();
+  if (!u) return 'Masukkan URL Web App Google Apps Script terlebih dahulu.';
+  if (!/^https?:\/\//i.test(u)) return 'URL harus diawali https://';
+  if (/docs\.google\.com\/spreadsheets/i.test(u)) {
+    return 'Yang dimasukkan adalah link Google Sheets, bukan URL Web App Apps Script! Ambil URL dari Ekstensi → Apps Script → Deploy → Web app (berakhiran /exec).';
+  }
+  if (/script\.google\.com\/home\/projects/i.test(u)) {
+    return 'Yang dimasukkan adalah link Editor Apps Script. Klik Deploy → Web app lalu salin URL yang berakhiran /exec.';
+  }
+  if (/\/dev(\?|$)/i.test(u)) {
+    return 'URL berakhiran /dev hanya untuk tes internal editor. Gunakan URL Web App resmi yang berakhiran /exec.';
+  }
+  return '';
+}
 const toNum = v => { const n = Number(v); return isNaN(n) ? 0 : n; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -959,21 +999,33 @@ async function downloadBakedHtml() {
   btn.disabled = true;
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyiapkan...';
 
+  const urlErr = validateGasExecUrl(url);
+  if (urlErr) {
+    showToast(urlErr, 'error');
+    return;
+  }
+
   try {
     let html = '';
-    try {
-      const resp = await fetch(window.location.pathname || 'index.html', { cache: 'no-store' });
-      if (resp.ok) html = await resp.text();
-    } catch (e) {}
+    const fetchPaths = [window.location.pathname || '/', './index.html', '/index.html'];
+    for (let i = 0; i < fetchPaths.length; i++) {
+      try {
+        const resp = await fetch(fetchPaths[i], { cache: 'no-store' });
+        if (resp.ok) {
+          const txt = await resp.text();
+          if (txt && txt.includes('DEFAULT_GAS_API_URL')) { html = txt; break; }
+        }
+      } catch (e) {}
+    }
 
     if (!html || !html.includes('DEFAULT_GAS_API_URL')) {
       html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     }
 
     html = html
-      .replace(/const\s+DEFAULT_GAS_API_URL\s*=\s*(['"`])[\s\S]*?\1\s*;/, `const DEFAULT_GAS_API_URL = ${JSON.stringify(url)};`)
-      .replace(/const\s+DEFAULT_API_TOKEN\s*=\s*(['"`])[\s\S]*?\1\s*;/, `const DEFAULT_API_TOKEN   = ${JSON.stringify(tok)};`)
-      .replace(/const\s+DEFAULT_SYNC_MS\s*=\s*\d+\s*;/, `const DEFAULT_SYNC_MS     = ${ms};`);
+      .replace(/const\s+DEFAULT_GAS_API_URL\s*=\s*(['"`])[\s\S]*?\1\s*;/, () => `const DEFAULT_GAS_API_URL = ${JSON.stringify(url)};`)
+      .replace(/const\s+DEFAULT_API_TOKEN\s*=\s*(['"`])[\s\S]*?\1\s*;/, () => `const DEFAULT_API_TOKEN   = ${JSON.stringify(tok)};`)
+      .replace(/const\s+DEFAULT_SYNC_MS\s*=\s*\d+\s*;/, () => `const DEFAULT_SYNC_MS     = ${ms};`);
 
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const dlUrl = URL.createObjectURL(blob);
@@ -1118,6 +1170,9 @@ async function apiGet(params, customUrl, customToken) {
     return json;
   } catch (err) {
     if (err.name === 'AbortError') throw new Error('Waktu koneksi habis (timeout). Cek sinyal internet Anda.');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(String(err?.message || err))) {
+      throw new Error('Gagal menghubungi server Apps Script (CORS/Jaringan). Pastikan Deploy Web App diatur ke "Siapa saja (Anyone)" dan URL berakhiran /exec.');
+    }
     throw err;
   } finally {
     clearTimeout(timer);
@@ -1149,6 +1204,9 @@ async function apiPost(bodyObj) {
     return json.data;
   } catch (err) {
     if (err.name === 'AbortError') throw new Error('Waktu simpan habis (timeout). Cek sinyal internet lalu coba lagi.');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(String(err?.message || err))) {
+      throw new Error('Gagal mengirim data ke Apps Script (CORS/Jaringan). Pastikan Deploy Web App GAS versi terbaru aktif dengan akses "Siapa saja (Anyone)".');
+    }
     throw err;
   } finally {
     clearTimeout(timer);
@@ -1270,9 +1328,10 @@ async function testApiConnection() {
   const url = ($('cfgApiUrl').value || '').trim();
   const tok = ($('cfgApiToken').value || '').trim();
   const box = $('apiTestResult'), btn = $('btnTestApi');
-  if (!url) {
+  const urlErr = validateGasExecUrl(url);
+  if (urlErr) {
     box.className = 'api-test-result err';
-    box.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Masukkan URL Web App Apps Script terlebih dahulu.';
+    box.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${esc(urlErr)}`;
     return;
   }
   btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menguji...';
@@ -1310,6 +1369,16 @@ function saveApiConfig() {
 
   const url = ($('cfgApiUrl').value || '').trim();
   const tok = ($('cfgApiToken').value || '').trim();
+
+  if (url) {
+    const urlErr = validateGasExecUrl(url);
+    if (urlErr) {
+      const box = $('apiTestResult');
+      box.className = 'api-test-result err';
+      box.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> ${esc(urlErr)}`;
+      return;
+    }
+  }
 
   if (url) lsSet(LS_API_URL, url); else lsRemove(LS_API_URL);
   if (tok) lsSet(LS_API_TOKEN, tok); else lsRemove(LS_API_TOKEN);
@@ -1874,7 +1943,47 @@ function openRekapRanapModal(customCtx) {
   $('officialRekapContent').innerHTML = renderOfficialRekapHtml(modalPreviewCtx);
   $('modalRekapRanap').classList.add('show');
 }
-const closeRekapRanapModal = () => $('modalRekapRanap').classList.remove('show');
+const closeRekapRanapModal = () => {
+  $('modalRekapRanap').classList.remove('show');
+  document.body.classList.remove('print-ranap-only');
+};
+
+async function rapikanKolomAhSheet() {
+  const sheetName = $('sheetName').value;
+  if (!sheetName) return showToast('Pilih bulan / sheet terlebih dahulu.', 'error');
+  if (!hasBackend()) return showToast('Hubungkan ke Google Spreadsheet terlebih dahulu.', 'info');
+
+  const btn = $('btnTidyAhCol');
+  const reset = () => {
+    setProgress(false);
+    isSaving = false;
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-sparkles"></i> Rapikan Kolom AH'; }
+  };
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Merapikan...'; }
+  setProgress(true);
+  isSaving = true;
+
+  const onOk = res => {
+    reset();
+    showToast(res?.message || 'Kolom AH berhasil dirapikan di Spreadsheet!', 'success');
+    syncFromServer(sheetName, true);
+  };
+  const onErr = err => {
+    reset();
+    showToast('Gagal merapikan Kolom AH: ' + (err?.message || err), 'error');
+  };
+
+  if (isGas()) {
+    google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).tidyRekapColumn(sheetName);
+    return;
+  }
+  try {
+    const res = await apiPost({ action: 'tidyRekapColumn', sheetName });
+    onOk(res);
+  } catch (err) {
+    onErr(err);
+  }
+}
 
 function cetakFormulirRanap() {
   document.body.classList.add('print-ranap-only');
@@ -2006,7 +2115,13 @@ async function submitCreateMonth() {
 
   if (isGas()) {
     google.script.run
-      .withSuccessHandler(b => { reset(); closeAddMonthModal(); applyMonthBundle(b, false, true); showToast(`Tab "${b.activeSheet}" & "${b.auditSheetName}" berhasil dibuat!`, 'success'); })
+      .withSuccessHandler(b => {
+        reset();
+        if (!b || !b.rows) return showToast('Sheet dibuat namun respon kosong. Klik Sinkronkan untuk memuat ulang.', 'info');
+        closeAddMonthModal();
+        applyMonthBundle(b, false, true);
+        showToast(`Tab "${b.activeSheet}" & "${b.auditSheetName}" berhasil dibuat!`, 'success');
+      })
       .withFailureHandler(e => { reset(); showToast('Gagal membuat sheet: ' + (e?.message || e), 'error'); })
       .createNextMonthSheet(newName, tplName);
     return;
@@ -2064,8 +2179,19 @@ async function syncFromServer(targetSheet, forceRefresh = true) {
 
   if (isGas()) {
     google.script.run
-      .withSuccessHandler(b => { restoreBtn(); applyMonthBundle(b, true, true); })
-      .withFailureHandler(e => { restoreBtn(); showToast('Gagal memuat data: ' + (e?.message || e), 'error'); })
+      .withSuccessHandler(b => {
+        restoreBtn();
+        if (!b || !b.rows) {
+          $('syncPulseDot').className = 'pulse-dot warn';
+          return showToast('Respon data dari Apps Script kosong. Coba klik Sinkronkan ulang.', 'error');
+        }
+        applyMonthBundle(b, true, true);
+      })
+      .withFailureHandler(e => {
+        restoreBtn();
+        $('syncPulseDot').className = 'pulse-dot warn';
+        showToast('Gagal memuat data: ' + (e?.message || e), 'error');
+      })
       .getMonthBundle(chosen, Boolean(forceRefresh));
     return;
   }
@@ -2222,7 +2348,20 @@ function upsertChart(key, canvasId, cfg) {
 
 function drawChartsSafe(res, tries) {
   if (typeof Chart === 'undefined') {
-    if (tries < 30) setTimeout(() => drawChartsSafe(res, tries + 1), 150);
+    if (tries < 30) {
+      setTimeout(() => drawChartsSafe(res, tries + 1), 150);
+    } else {
+      ['chartDaily','chartDisposisi','chartRuangan','chartShift'].forEach(id => {
+        const c = $(id);
+        if (c && c.parentElement && !c.parentElement.querySelector('.chart-fallback-note')) {
+          const note = document.createElement('div');
+          note.className = 'chart-fallback-note';
+          note.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;color:#64748b;padding:16px;';
+          note.textContent = 'Grafik belum termuat (periksa koneksi ke CDN Chart.js). Data KPI & tabel tetap berfungsi normal.';
+          c.parentElement.appendChild(note);
+        }
+      });
+    }
     return;
   }
   const t = res.total, days = res.dailyTrend, ss = res.shiftStats;
@@ -2503,7 +2642,11 @@ async function simpanData() {
 
   if (isGas()) {
     google.script.run
-      .withSuccessHandler(res => { doneUI(); finishSave(res); })
+      .withSuccessHandler(res => {
+        doneUI();
+        if (!res) { hitungPreview(); return showToast('Respon simpan kosong. Klik Sinkronkan untuk cek data.', 'error'); }
+        finishSave(res);
+      })
       .withFailureHandler(err => { doneUI(); hitungPreview(); showToast(err?.message || String(err), 'error'); })
       .saveShiftData(payload);
     return;
@@ -2554,9 +2697,29 @@ function getFilteredRekapRows() {
   return analyticsCache.rows.filter(r => (t === 'ALL' || String(r.tgl) === String(t)) && (rekapShiftFilter === 'ALL' || r.shift === rekapShiftFilter));
 }
 
+function togglePpjaAuditCard(forceOpen) {
+  const card = $('cardPpjaAudit');
+  if (!card) return;
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : card.classList.contains('collapsed');
+  card.classList.toggle('collapsed', !shouldOpen);
+
+  const head = card.querySelector('.collapsible-head');
+  const chev = $('btnTogglePpjaChevron');
+  const hint = $('ppjaCollapseHint');
+  if (head) head.setAttribute('aria-expanded', String(shouldOpen));
+  if (chev) chev.setAttribute('aria-expanded', String(shouldOpen));
+  if (hint) {
+    hint.innerHTML = shouldOpen
+      ? '<i class="fa-solid fa-compress"></i> Klik untuk kecilkan'
+      : '<i class="fa-regular fa-hand-pointer"></i> Klik untuk tampilkan';
+  }
+}
+
 function renderPpjaRecapTable(res) {
   const list = res.ppjaRecap || [];
   $('ppjaCountBadge').textContent = `${list.length} PPJA Tercatat`;
+  const hdrBadge = $('ppjaHeaderCountBadge');
+  if (hdrBadge) hdrBadge.textContent = `${list.length} PPJA`;
   if (!list.length) {
     $('ppjaRecapBody').innerHTML = `<tr><td colspan="6" style="padding:24px;color:var(--muted);">Belum ada data Nama PPJA / Cuci Tangan / Penggunaan APD pada bulan ini.</td></tr>`;
     return;
@@ -2601,11 +2764,13 @@ async function tulisRekapPpjaKeSheet() {
     if (res?.syncedAt) $('syncInfoText').textContent = `${getSyncModeLabel()} • ${res.syncedAt}`;
     if (res?.auditSheetName) $('ppjaAuditTabLabel').textContent = res.auditSheetName;
     const m = res?.message || 'Rekap Audit PPJA berhasil ditulis.';
+    togglePpjaAuditCard(true);
     setFb('ok', `<i class="fa-solid fa-circle-check"></i> ${esc(m)}`); showToast(m, 'success');
   };
   const onError = err => {
     reset();
     const m = err?.message || String(err);
+    togglePpjaAuditCard(true);
     setFb('err', `<i class="fa-solid fa-circle-xmark"></i> Gagal: ${esc(m)}`); showToast('Gagal menulis Tab Audit: ' + m, 'error');
   };
 
