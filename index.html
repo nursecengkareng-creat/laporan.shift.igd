@@ -22,7 +22,7 @@
       --radius:16px; --shadow:0 4px 20px rgba(15,23,42,.06);
     }
     * { box-sizing:border-box; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:116px; overflow-x:hidden; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:124px; overflow-x:hidden; }
     .hidden { display:none !important; }
 
     /* Top Progress Bar */
@@ -146,6 +146,67 @@
     .stepper input { width:100%; border:none; outline:none; text-align:center; font-size:16px; font-weight:800; color:var(--text); background:transparent; -moz-appearance:textfield; }
     .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
 
+    /* Section 3: Rekapitulasi Kebutuhan Rawat Inap & Lama Menunggu */
+    .rt-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px; }
+    .rt-cutoff-wrap { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .rt-cutoff-wrap label { font-size:12.5px; font-weight:800; color:var(--muted); display:flex; align-items:center; gap:6px; }
+    .rt-cutoff-input { width:138px; padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:10px; font-weight:800; font-size:13px; color:var(--text); background:#fff; }
+    .rt-cutoff-input:focus { outline:none; border-color:var(--blue); }
+    .rt-actions { display:flex; flex-wrap:wrap; gap:8px; }
+
+    .rt-buckets { display:flex; flex-direction:column; gap:12px; }
+    .rt-bucket-card { border:1.5px solid var(--border); border-radius:14px; overflow:hidden; background:#fff; }
+    .rt-bucket-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:var(--bk-soft,#f8fafc); border-bottom:1px solid var(--border); }
+    .rt-bucket-title { display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:800; color:var(--text); }
+    .rt-num-badge { width:26px; height:26px; border-radius:8px; background:var(--bk-color,#0284c7); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:800; flex-shrink:0; }
+    .rt-total-pill { padding:4px 10px; border-radius:20px; background:#fff; border:1px solid rgba(15,23,42,.1); font-size:12px; font-weight:800; color:var(--bk-color,#0284c7); }
+    .rt-bucket-body { padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+    .rt-empty-hint { font-size:12px; color:var(--muted); font-style:italic; padding:6px 4px; display:flex; align-items:center; gap:7px; }
+
+    .rt-row { display:grid; grid-template-columns:minmax(180px,2.1fr) 145px 116px minmax(170px,1.8fr) 36px; gap:8px; align-items:center; background:#f8fafc; border:1px solid var(--border); border-radius:11px; padding:8px; }
+    .rt-row.rt-row-err { border-color:#fda4af; background:#fff1f2; }
+    .rt-input,.rt-select { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; background:#fff; font-size:12.5px; font-weight:700; color:var(--text); outline:none; }
+    .rt-input:focus,.rt-select:focus { border-color:var(--blue); }
+    .rt-select.kat-ranap { color:#065f46; background:#ecfdf5; border-color:#6ee7b7; }
+    .rt-select.kat-obs { color:#3730a3; background:#eef2ff; border-color:#a5b4fc; }
+    .rt-stepper { display:flex; align-items:center; gap:4px; background:#fff; border:1px solid #cbd5e1; border-radius:9px; padding:2px; }
+    .rt-step-btn { width:28px; height:28px; border:none; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; background:#f1f5f9; color:#334155; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .rt-step-btn:hover { background:#e2e8f0; }
+    .rt-stepper input { width:100%; min-width:34px; border:none; outline:none; text-align:center; font-size:14px; font-weight:800; color:var(--text); background:transparent; -moz-appearance:textfield; }
+    .rt-stepper input::-webkit-outer-spin-button,.rt-stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .rt-del-btn { width:34px; height:34px; border:none; border-radius:9px; background:#ffe4e6; color:#be123c; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; }
+    .rt-del-btn:hover { background:#fecdd3; }
+    @media (max-width:860px) {
+      .rt-row { grid-template-columns:1fr 1fr; }
+      .rt-row .rt-col-jenis { grid-column:1 / -1; }
+      .rt-row .rt-col-kendala { grid-column:1 / -1; }
+      .rt-row .rt-del-btn { justify-self:end; }
+    }
+
+    .rt-summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:14px; }
+    .rt-sum-box { border-radius:12px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; border:1.5px solid var(--border); }
+    .rt-sum-ranap { background:linear-gradient(135deg,#ecfccb,#d9f99d); border-color:#84cc16; color:#365314; }
+    .rt-sum-obs { background:linear-gradient(135deg,#eef2ff,#e0e7ff); border-color:#818cf8; color:#312e81; }
+    .rt-sum-total { background:#f8fafc; border-color:#cbd5e1; color:var(--text); }
+    .rt-sum-total.ok { background:#ecfdf5; border-color:#34d399; color:#065f46; }
+    .rt-sum-total.err { background:#fff1f2; border-color:#fb7185; color:#be123c; }
+    .rt-sum-lbl { font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; }
+    .rt-sum-sub { font-size:11px; opacity:.85; margin-top:2px; font-weight:600; }
+    .rt-sum-val { font-size:24px; font-weight:800; line-height:1; }
+
+    /* Official Printable Table inside Modal */
+    .official-sheet-wrap { overflow-x:auto; border:1px solid #cbd5e1; border-radius:10px; padding:14px; background:#fff; }
+    .official-title { text-align:center; font-size:15px; font-weight:800; letter-spacing:.3px; margin:0 0 10px; color:#0f172a; text-transform:uppercase; }
+    .official-meta { font-size:12.5px; font-weight:700; margin-bottom:10px; line-height:1.55; color:#0f172a; }
+    .official-meta td { border:none !important; padding:2px 6px 2px 0 !important; text-align:left !important; }
+    .official-table { width:100%; border-collapse:collapse; font-size:12px; color:#0f172a; }
+    .official-table th,.official-table td { border:1px solid #334155 !important; padding:6px 8px; vertical-align:middle; }
+    .official-table th { background:#f1f5f9; font-weight:800; text-align:center; }
+    .official-table tr.ot-bucket-row td { background:#ede9fe; font-weight:800; }
+    .official-table tr.ot-ranap-row td { background:#a3e635; font-weight:800; color:#1a2e05; }
+    .official-table tr.ot-obs-row td { background:#f8fafc; font-weight:800; }
+    .official-table tr.ot-total-row td { background:#e2e8f0; font-weight:800; }
+
     /* Buttons */
     .btn { padding:10px 16px; border:none; border-radius:11px; font-size:13.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:.15s; }
     .btn:disabled { opacity:.55; cursor:not-allowed; filter:grayscale(.4); }
@@ -167,6 +228,7 @@
     .balance-chip { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:800; }
     .balance-chip.ok { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
     .balance-chip.mismatch { background:#ffe4e6; color:#be123c; border:1px solid #fda4af; }
+    .balance-chip.neutral { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
     .balance-chip.clickable { cursor:pointer; }
 
     /* Rekap, Tables & Badges */
@@ -206,6 +268,7 @@
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:3000; display:none; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
     .modal-backdrop.show { display:flex; }
     .modal-card { background:#fff; border-radius:18px; width:100%; max-width:540px; box-shadow:0 20px 50px rgba(15,23,42,.25); overflow:hidden; margin:auto; }
+    .modal-card.modal-wide { max-width:860px; }
     .modal-header { background:linear-gradient(135deg,#0369a1,#0d9488); color:#fff; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; }
     .modal-header h3 { margin:0; font-size:16px; font-weight:800; display:flex; align-items:center; gap:9px; }
     .modal-close { background:rgba(255,255,255,.2); border:none; color:#fff; width:32px; height:32px; border-radius:10px; cursor:pointer; font-size:15px; }
@@ -235,8 +298,20 @@
     .toast.success { background:#059669; } .toast.error { background:#e11d48; } .toast.info { background:#0284c7; }
 
     @media print {
-      .hero-header,.nav-tabs,.sticky-action-bar,.rekap-filter-bar,.no-print,.modal-backdrop,.setup-banner { display:none !important; }
+      .hero-header,.nav-tabs,.sticky-action-bar,.rekap-filter-bar,.no-print,.setup-banner,.toast,.top-progress { display:none !important; }
       body { background:#fff; padding:0; }
+      body:not(.print-ranap-only) .modal-backdrop { display:none !important; }
+      body.print-ranap-only .container { display:none !important; }
+      body.print-ranap-only .modal-backdrop:not(#modalRekapRanap) { display:none !important; }
+      body.print-ranap-only #modalRekapRanap { position:static !important; display:block !important; background:#fff !important; padding:0 !important; }
+      body.print-ranap-only #modalRekapRanap .modal-card { max-width:100% !important; box-shadow:none !important; border-radius:0 !important; }
+      body.print-ranap-only #modalRekapRanap .modal-header,
+      body.print-ranap-only #modalRekapRanap .modal-footer { display:none !important; }
+      body.print-ranap-only #modalRekapRanap .modal-body { padding:0 !important; }
+      body.print-ranap-only .official-sheet-wrap { border:none !important; padding:0 !important; }
+      .official-table tr.ot-bucket-row td,
+      .official-table tr.ot-ranap-row td,
+      .official-table tr.ot-total-row td { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
       .card { box-shadow:none; border:1px solid #ddd; padding:12px; break-inside:avoid; }
       table { font-size:10.5px; }
     }
@@ -247,6 +322,37 @@
 <div id="topProgress" class="top-progress"></div>
 <div id="toast" class="toast"></div>
 <datalist id="ppjaSuggestions"></datalist>
+<datalist id="jenisRanapSuggestions">
+  <option value="Observasi dan menunggu hasil lab">
+  <option value="Pro R. Non Inf Perempuan">
+  <option value="Pro R. Non Inf Laki-laki">
+  <option value="Pro R. Inf Perempuan">
+  <option value="Pro R. Inf Laki-laki">
+  <option value="Pro HCU">
+  <option value="Pro IMC">
+  <option value="Pro ICU">
+  <option value="Pro CVCU">
+  <option value="Pro R. Isolasi">
+  <option value="Pro R. Anak">
+  <option value="Pro NICU">
+  <option value="Pro Perina">
+  <option value="Pro R. Obgyn">
+  <option value="Sudah Dapat Kamar">
+  <option value="Rencana Pulang">
+</datalist>
+<datalist id="kendalaRanapSuggestions">
+  <option value="Ruangannya full">
+  <option value="R. HCU full">
+  <option value="R. ICU full">
+  <option value="R. CVCU full">
+  <option value="R. Isolasi full">
+  <option value="Menunggu hasil lab">
+  <option value="Menunggu hasil radiologi / CT Scan">
+  <option value="Menunggu ACC DPJP">
+  <option value="Menunggu kamar dibersihkan / bed making">
+  <option value="Proses transfer ke ruangan">
+  <option value="Proses administrasi pulang">
+</datalist>
 
 <!-- MODAL PENGATURAN KONEKSI SPREADSHEET 2 ARAH & SINKRONISASI PERANGKAT LAIN -->
 <div id="modalApiConfig" class="modal-backdrop" onclick="if(event.target===this) closeApiConfigModal()">
@@ -258,13 +364,18 @@
     <div class="modal-body">
       <div id="connModeStatus" class="conn-mode-pill none"><i class="fa-solid fa-circle-info"></i> Belum Terhubung</div>
 
-      <div class="form-group">
+      <div id="gasModeInfoBox" class="modal-info hidden">
+        <i class="fa-solid fa-circle-check" style="font-size:16px;margin-top:2px;"></i>
+        <div>Aplikasi sedang berjalan langsung di <strong>Google Apps Script (GAS)</strong> dan terhubung otomatis ke Spreadsheet tanpa perlu URL API. Jika ingin membuka lewat <strong>Vercel</strong> juga, cukup gunakan URL <code>/exec</code> dari menu Deploy GAS pada pengaturan versi Vercel.</div>
+      </div>
+
+      <div class="form-group" id="vercelUrlGroup">
         <label for="cfgApiUrl">URL Web App Google Apps Script (berakhiran /exec)</label>
         <input type="url" id="cfgApiUrl" class="styled-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" oninput="refreshMultiDeviceBox()">
         <div class="form-hint">Didapat dari Google Sheets → <strong>Ekstensi → Apps Script → Deploy → Web app</strong> (akses: <em>Siapa saja / Anyone</em>).</div>
       </div>
 
-      <div class="form-row-2">
+      <div class="form-row-2" id="cfgRowSyncToken">
         <div class="form-group">
           <label for="cfgSyncInterval">Interval Auto-Sync 2 Arah</label>
           <select id="cfgSyncInterval" class="styled-select" onchange="refreshMultiDeviceBox()">
@@ -275,7 +386,7 @@
             <option value="0">Manual Saja (Mati)</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="vercelTokenGroup">
           <label for="cfgApiToken">Token Keamanan (Opsional)</label>
           <input type="text" id="cfgApiToken" class="styled-input" placeholder="Kosongkan jika tidak dipakai" oninput="refreshMultiDeviceBox()">
         </div>
@@ -283,7 +394,6 @@
 
       <div id="apiTestResult" class="api-test-result"></div>
 
-      <!-- FITUR UTAMA: HUBUNGKAN SEKALI UNTUK SEMUA PERANGKAT -->
       <div id="multiDeviceBox" class="multi-device-box">
         <div class="multi-device-title"><i class="fa-solid fa-share-nodes"></i> Buka Otomatis di Perangkat Lain (Cukup 1x Hubungkan!)</div>
         <div class="multi-device-desc">
@@ -339,7 +449,7 @@
       </div>
       <div class="modal-info">
         <i class="fa-solid fa-layer-group" style="font-size:16px;margin-top:2px;"></i>
-        <div>Sistem otomatis membuat <strong>2 tab rapi</strong>: <strong>1 Tab Laporan Shift</strong> (rumus Kolom K, R &amp; Baris 97 aman) + <strong>1 Tab Audit</strong> pasangannya (misal <em id="previewAuditPair">Audit Feb 2027</em>).</div>
+        <div>Sistem otomatis membuat <strong>2 tab rapi</strong>: <strong>1 Tab Laporan Shift</strong> (rumus Kolom K, R &amp; Baris 97 aman + kolom AH siap pakai) + <strong>1 Tab Audit</strong> pasangannya (misal <em id="previewAuditPair">Audit Feb 2027</em>).</div>
       </div>
     </div>
     <div class="modal-footer">
@@ -357,11 +467,29 @@
       <button class="modal-close" onclick="closeResetModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="modal-body">
-      <p style="margin:0;font-size:13.5px;line-height:1.5;">Semua angka dan teks pada form shift ini akan dikosongkan. Data di Google Sheets <strong>tidak berubah</strong> sebelum Anda klik <em>Simpan ke Spreadsheet</em>.</p>
+      <p style="margin:0;font-size:13.5px;line-height:1.5;">Semua angka, teks, dan rincian lama menunggu pada form shift ini akan dikosongkan. Data di Google Sheets <strong>tidak berubah</strong> sebelum Anda klik <em>Simpan ke Spreadsheet</em>.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-soft btn-sm" onclick="closeResetModal()">Batal</button>
       <button class="btn btn-amber" onclick="confirmResetForm()"><i class="fa-solid fa-eraser"></i> Ya, Kosongkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PREVIEW & CETAK FORMULIR RESMI REKAP KEBUTUHAN RAWAT INAP -->
+<div id="modalRekapRanap" class="modal-backdrop" onclick="if(event.target===this) closeRekapRanapModal()">
+  <div class="modal-card modal-wide">
+    <div class="modal-header" style="background:linear-gradient(135deg,#0f172a,#0d9488);">
+      <h3><i class="fa-solid fa-file-medical"></i> Laporan Rekapitulasi Kebutuhan Rawat Inap IGD</h3>
+      <button class="modal-close" onclick="closeRekapRanapModal()" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="officialRekapContent" class="official-sheet-wrap"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-soft btn-sm" onclick="closeRekapRanapModal()">Tutup</button>
+      <button class="btn btn-wa btn-sm" onclick="salinWaRekapRanap()"><i class="fa-brands fa-whatsapp"></i> Salin WA Khusus Ranap</button>
+      <button class="btn btn-primary btn-sm" onclick="cetakFormulirRanap()"><i class="fa-solid fa-print"></i> Cetak Formulir Resmi</button>
     </div>
   </div>
 </div>
@@ -518,10 +646,58 @@
       <div class="tile-grid" id="groupStatusKamar"></div>
     </div>
 
+    <!-- BAGIAN 3 BARU: REKAPITULASI KEBUTUHAN RAWAT INAP & LAMA MENUNGGU DI IGD -->
+    <div class="card" id="cardRekapTunggu">
+      <div class="card-header">
+        <h3 class="card-title"><span class="title-icon" style="background:var(--purple-soft);color:var(--purple);"><i class="fa-solid fa-hourglass-half"></i></span> 3. Rekapitulasi Kebutuhan Rawat Inap &amp; Lama Menunggu IGD</h3>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;"><i class="fa-solid fa-database" style="color:var(--purple);"></i> Tersimpan 2-arah di Kolom AH &bull; Jika diisi wajib sinkron dengan Sisa Pasien</span>
+      </div>
+
+      <div class="rt-toolbar">
+        <div class="rt-cutoff-wrap">
+          <label for="rtCutOff"><i class="fa-regular fa-clock" style="color:var(--blue);"></i> Jam Cut Off:</label>
+          <input type="text" id="rtCutOff" class="rt-cutoff-input" placeholder="06.00 WIB" oninput="onRekapCutOffInput()">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">(Otomatis: P 14.00 &bull; S 21.00 &bull; M 06.00 WIB)</span>
+        </div>
+        <div class="rt-actions">
+          <button type="button" class="btn btn-primary btn-sm" onclick="tarikDariAntreanRuangan()"><i class="fa-solid fa-wand-magic-sparkles"></i> Tarik dari Antrean Ruangan</button>
+          <button type="button" class="btn btn-purple btn-sm" onclick="openRekapRanapModal()"><i class="fa-solid fa-file-medical"></i> Preview / Cetak Formulir</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="clearRekapTunggu()"><i class="fa-solid fa-broom"></i> Kosongkan Rincian</button>
+        </div>
+      </div>
+
+      <div id="rekapTungguContainer" class="rt-buckets"></div>
+
+      <div class="rt-summary-grid" id="rtSummaryStrip">
+        <div class="rt-sum-box rt-sum-ranap">
+          <div>
+            <div class="rt-sum-lbl"><i class="fa-solid fa-bed"></i> Rencana Ranap</div>
+            <div class="rt-sum-sub">Pasien pro ruang rawat inap / HCU / ICU</div>
+          </div>
+          <div class="rt-sum-val" id="rtTotalRanap">0</div>
+        </div>
+        <div class="rt-sum-box rt-sum-obs">
+          <div>
+            <div class="rt-sum-lbl"><i class="fa-solid fa-flask-vial"></i> Observasi</div>
+            <div class="rt-sum-sub">Observasi / tunggu hasil lab / rencana pulang</div>
+          </div>
+          <div class="rt-sum-val" id="rtTotalObs">0</div>
+        </div>
+        <div class="rt-sum-box rt-sum-total" id="rtTotalBox">
+          <div>
+            <div class="rt-sum-lbl"><i class="fa-solid fa-hospital-user"></i> Total Pasien di IGD</div>
+            <div class="rt-sum-sub" id="rtSyncStatusBadge">Belum diisi (opsional)</div>
+          </div>
+          <div class="rt-sum-val" id="rtTotalAll">0</div>
+        </div>
+      </div>
+    </div>
+
     <div class="sticky-action-bar hidden" id="stickyBar">
       <div class="sticky-inner">
         <div class="sticky-left">
           <span id="stickyBalanceChip" class="balance-chip ok"><i class="fa-solid fa-circle-check"></i> Sisa: 0 = Antrean: 0 (Sinkron)</span>
+          <span id="stickyRtChip" class="balance-chip neutral clickable" onclick="focusRekapTunggu()"><i class="fa-solid fa-hourglass-half"></i> Lama Tunggu: Kosong</span>
           <span id="stickyPpjaChip" class="balance-chip mismatch clickable" onclick="focusPpjaInput()"><i class="fa-solid fa-user-nurse"></i> PPJA: Wajib Diisi</span>
           <div class="save-status" id="saveStatus"><i class="fa-solid fa-circle-check"></i> Siap diinput</div>
         </div>
@@ -608,8 +784,8 @@
    Isi DEFAULT_GAS_API_URL (atau gunakan tombol "Unduh index.html Permanen")
    agar SEMUA perangkat yang membuka link Vercel otomatis terhubung!
    ========================================================================= */
-const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec";
-const DEFAULT_API_TOKEN   = "";
+const DEFAULT_GAS_API_URL = '';
+const DEFAULT_API_TOKEN   = '';
 const DEFAULT_SYNC_MS     = 10000;
 
 const LS_API_URL          = 'IGD_GAS_API_URL';
@@ -621,6 +797,20 @@ const $ = id => document.getElementById(id);
 const isGas = () => typeof google !== 'undefined' && google.script && google.script.run;
 const toNum = v => { const n = Number(v); return isNaN(n) ? 0 : n; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Safe Storage Wrapper (anti-error SecurityError di iframe GAS / Safari) */
+const _memStore = {};
+function lsGet(k) {
+  try { return window.localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null; }
+}
+function lsSet(k, v) {
+  _memStore[k] = String(v);
+  try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+}
+function lsRemove(k) {
+  delete _memStore[k];
+  try { window.localStorage.removeItem(k); } catch (e) {}
+}
 
 /* ===== AUTO-PROVISIONING LINTAS PERANGKAT (URL HASH / QUERY / DEFAULT) ===== */
 function encodeCfgPayload(obj) {
@@ -641,19 +831,18 @@ function decodeCfgPayload(str) {
 }
 
 function bootstrapMultiDeviceConfig() {
+  if (isGas()) return false;
   let autoProvisioned = false;
 
-  // 1. Jika DEFAULT_GAS_API_URL di file HTML baru saja diperbarui/ditanam permanen, sinkronkan ke perangkat ini
   const embeddedUrl = (DEFAULT_GAS_API_URL || '').trim();
-  const prevSnapshot = localStorage.getItem(LS_DEFAULT_SNAPSHOT) || '';
+  const prevSnapshot = lsGet(LS_DEFAULT_SNAPSHOT) || '';
   if (embeddedUrl && embeddedUrl !== prevSnapshot) {
-    localStorage.setItem(LS_API_URL, embeddedUrl);
-    if (DEFAULT_API_TOKEN) localStorage.setItem(LS_API_TOKEN, DEFAULT_API_TOKEN.trim());
-    localStorage.setItem(LS_SYNC_MS, String(DEFAULT_SYNC_MS));
-    localStorage.setItem(LS_DEFAULT_SNAPSHOT, embeddedUrl);
+    lsSet(LS_API_URL, embeddedUrl);
+    if (DEFAULT_API_TOKEN) lsSet(LS_API_TOKEN, DEFAULT_API_TOKEN.trim());
+    lsSet(LS_SYNC_MS, String(DEFAULT_SYNC_MS));
+    lsSet(LS_DEFAULT_SNAPSHOT, embeddedUrl);
   }
 
-  // 2. Cek apakah dibuka lewat Link Auto-Connect (#connect=... atau ?gas=... atau ?api=...)
   try {
     const hash = window.location.hash || '';
     const search = window.location.search || '';
@@ -664,23 +853,22 @@ function bootstrapMultiDeviceConfig() {
     if (packed) {
       const cfg = decodeCfgPayload(packed);
       if (cfg && cfg.u && /^https?:\/\//i.test(cfg.u)) {
-        localStorage.setItem(LS_API_URL, cfg.u.trim());
-        if (cfg.t) localStorage.setItem(LS_API_TOKEN, String(cfg.t).trim());
-        else localStorage.removeItem(LS_API_TOKEN);
-        if (cfg.i !== undefined && cfg.i !== null) localStorage.setItem(LS_SYNC_MS, String(cfg.i));
+        lsSet(LS_API_URL, cfg.u.trim());
+        if (cfg.t) lsSet(LS_API_TOKEN, String(cfg.t).trim());
+        else lsRemove(LS_API_TOKEN);
+        if (cfg.i !== undefined && cfg.i !== null) lsSet(LS_SYNC_MS, String(cfg.i));
         autoProvisioned = true;
       }
     } else {
       const directUrl = hashParams.get('gas') || hashParams.get('api') || queryParams.get('gas') || queryParams.get('api') || queryParams.get('url');
       if (directUrl && /^https?:\/\//i.test(directUrl.trim())) {
-        localStorage.setItem(LS_API_URL, directUrl.trim());
+        lsSet(LS_API_URL, directUrl.trim());
         const directTok = hashParams.get('token') || queryParams.get('token');
-        if (directTok) localStorage.setItem(LS_API_TOKEN, directTok.trim());
+        if (directTok) lsSet(LS_API_TOKEN, directTok.trim());
         autoProvisioned = true;
       }
     }
 
-    // Bersihkan parameter koneksi dari address bar browser agar tampilan tetap rapi
     if (autoProvisioned && window.history && window.history.replaceState) {
       window.history.replaceState(null, '', window.location.pathname);
     }
@@ -690,17 +878,22 @@ function bootstrapMultiDeviceConfig() {
 }
 
 function getApiUrl() {
-  return (localStorage.getItem(LS_API_URL) || DEFAULT_GAS_API_URL || '').trim();
+  return (lsGet(LS_API_URL) || DEFAULT_GAS_API_URL || '').trim();
 }
 function getApiToken() {
-  return (localStorage.getItem(LS_API_TOKEN) ?? DEFAULT_API_TOKEN ?? '').trim();
+  return (lsGet(LS_API_TOKEN) ?? DEFAULT_API_TOKEN ?? '').trim();
 }
 function getSyncIntervalMs() {
-  const saved = localStorage.getItem(LS_SYNC_MS);
+  const saved = lsGet(LS_SYNC_MS);
   const val = saved !== null ? Number(saved) : DEFAULT_SYNC_MS;
   return isNaN(val) ? DEFAULT_SYNC_MS : val;
 }
 const hasBackend = () => isGas() || Boolean(getApiUrl());
+function getSyncModeLabel() {
+  if (!hasBackend()) return 'Mode Preview Lokal';
+  if (isGas()) return autoSyncEnabled ? 'GAS Langsung (2-Arah)' : 'GAS Langsung';
+  return autoSyncEnabled ? '2-Arah Aktif' : 'Tersinkron';
+}
 
 function buildAutoConnectUrl(customUrl, customToken, customMs) {
   const u = (customUrl !== undefined ? customUrl : getApiUrl()).trim();
@@ -718,10 +911,14 @@ function copyTextSafe(text, successMessage) {
   const fallback = () => {
     const ta = document.createElement('textarea');
     ta.value = text;
+    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
+    ta.focus();
     ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
     document.execCommand('copy');
     document.body.removeChild(ta);
     showToast(successMessage, 'success');
@@ -804,6 +1001,33 @@ const MONTHS_ABBR = [['JAN'],['FEB'],['MAR'],['APR'],['MEI','MAY'],['JUN'],['JUL
 const MONTHS_LBL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const HARI_ID = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 
+const WAIT_BUCKETS_META = [
+  { key:'lt4',    no:1, label:'< 4 jam',    color:'#0d9488', soft:'#f0fdfa' },
+  { key:'b4_8',   no:2, label:'4–8 jam',    color:'#0284c7', soft:'#f0f9ff' },
+  { key:'b8_12',  no:3, label:'8–12 jam',   color:'#d97706', soft:'#fffbeb' },
+  { key:'b12_24', no:4, label:'12–24 jam',  color:'#ea580c', soft:'#fff7ed' },
+  { key:'gt24',   no:5, label:'> 24 jam',   color:'#e11d48', soft:'#fff1f2' }
+];
+const DEFAULT_CUTOFF_BY_SHIFT = { P:'14.00 WIB', S:'21.00 WIB', M:'06.00 WIB' };
+
+const ROOM_TO_REKAP_MAP = {
+  observasi:      { bucket:'lt4',  jenis:'Observasi dan menunggu hasil lab', kategori:'OBSERVASI', kendala:'' },
+  rPulang:        { bucket:'lt4',  jenis:'Rencana Pulang',                   kategori:'OBSERVASI', kendala:'Proses administrasi pulang' },
+  dapatKamar:     { bucket:'lt4',  jenis:'Sudah Dapat Kamar',                kategori:'RANAP',     kendala:'Proses transfer ke ruangan' },
+  icu:            { bucket:'b4_8', jenis:'Pro ICU',                          kategori:'RANAP',     kendala:'R. ICU full' },
+  imc:            { bucket:'b4_8', jenis:'Pro IMC / HCU',                    kategori:'RANAP',     kendala:'R. HCU full' },
+  cvcu:           { bucket:'b4_8', jenis:'Pro CVCU',                         kategori:'RANAP',     kendala:'R. CVCU full' },
+  infeksiLaki:    { bucket:'b4_8', jenis:'Pro R. Inf Laki-laki',             kategori:'RANAP',     kendala:'Ruangannya full' },
+  infeksiPr:      { bucket:'b4_8', jenis:'Pro R. Inf Perempuan',             kategori:'RANAP',     kendala:'Ruangannya full' },
+  isolasi:        { bucket:'b4_8', jenis:'Pro R. Isolasi',                   kategori:'RANAP',     kendala:'R. Isolasi full' },
+  nonInfeksiLaki: { bucket:'b4_8', jenis:'Pro R. Non Inf Laki-laki',         kategori:'RANAP',     kendala:'Ruangannya full' },
+  nonInfeksiPr:   { bucket:'b4_8', jenis:'Pro R. Non Inf Perempuan',         kategori:'RANAP',     kendala:'Ruangannya full' },
+  anak:           { bucket:'b4_8', jenis:'Pro R. Anak',                      kategori:'RANAP',     kendala:'Ruangannya full' },
+  nicu:           { bucket:'b4_8', jenis:'Pro NICU',                         kategori:'RANAP',     kendala:'Ruangannya full' },
+  perina:         { bucket:'b4_8', jenis:'Pro Perina',                       kategori:'RANAP',     kendala:'Ruangannya full' },
+  obgyn:          { bucket:'b4_8', jenis:'Pro R. Obgyn',                     kategori:'RANAP',     kendala:'Ruangannya full' }
+};
+
 const FIELDS = {
   pasienMasuk: [
     {id:'pAwal',label:'P. AWAL',short:'P.Awal',sub:'Operan shift lalu',icon:'fa-people-arrows',color:'#0284c7',soft:'#e0f2fe'},
@@ -824,7 +1048,7 @@ const FIELDS = {
   ],
   kritis: [
     {id:'icu',label:'ICU',short:'ICU',sub:'Intensive Care Unit',icon:'fa-heart-pulse',color:'#dc2626',soft:'#fee2e2'},
-    {id:'imc',label:'IMC',short:'IMC',sub:'Intermediate Care',icon:'fa-wave-square',color:'#e11d48',soft:'#ffe4e6'},
+    {id:'imc',label:'IMC',short:'IMC',sub:'Intermediate Care / HCU',icon:'fa-wave-square',color:'#e11d48',soft:'#ffe4e6'},
     {id:'cvcu',label:'CVCU',short:'CVCU',sub:'Cardiovascular Unit',icon:'fa-heart-circle-bolt',color:'#be123c',soft:'#ffe4e6'}
   ],
   infeksi: [
@@ -858,11 +1082,16 @@ const ruanganIds = allRoomMeta.map(x => x.id);
 let monthData = null, analyticsCache = null;
 let currentShift = 'P', currentTab = 'dashboard';
 let rekapShiftFilter = 'ALL', rekapFullCols = false;
-let prevOperanVal = null, isDataBalanced = true, isPpjaFilled = false;
+let prevOperanVal = null, isDataBalanced = true, isPpjaFilled = false, isRekapTungguValid = true;
 let isFormDirty = false, currentDataHash = '';
 let autoSyncEnabled = true, autoSyncTimer = null, isPolling = false, isSaving = false;
 let dirty = { dashboard: true, rekap: true };
 let charts = {};
+
+/* State Section 3 (Rekapitulasi Lama Menunggu) */
+let rtSeq = 1;
+let currentRekapTunggu = { cutOff: '', items: [] };
+let modalPreviewCtx = null;
 
 /* ===== REST API CLIENT (VERCEL <-> GOOGLE APPS SCRIPT) ===== */
 async function apiGet(params, customUrl, customToken) {
@@ -932,7 +1161,8 @@ function createPreviewBundle(title) {
     rows.push({
       row: 4 + i, tgl: Math.floor(i / 3) + 1, shift: sc[i % 3],
       pasien: {pAwal:'',baru:'',pindahRanap:'',plg:'',paps:'',rujuk:'',plus:'',doa:'',sisa:0,cuciTangan:'',penggunaanApd:'',ppja:''},
-      ruangan: {sisa:0,icu:'',imc:'',cvcu:'',infeksiLaki:'',infeksiPr:'',nonInfeksiLaki:'',nonInfeksiPr:'',anak:'',isolasi:'',nicu:'',perina:'',obgyn:'',observasi:'',dapatKamar:'',rPulang:''}
+      ruangan: {sisa:0,icu:'',imc:'',cvcu:'',infeksiLaki:'',infeksiPr:'',nonInfeksiLaki:'',nonInfeksiPr:'',anak:'',isolasi:'',nicu:'',perina:'',obgyn:'',observasi:'',dapatKamar:'',rPulang:''},
+      rekapTunggu: null
     });
   }
   return { sheetNames:[active], activeSheet:active, auditSheetName:formatAuditTabName(active), rows, row97:null, dataHash:'', syncedAt:'Mode Preview' };
@@ -978,16 +1208,36 @@ document.addEventListener('DOMContentLoaded', () => {
       pollSpreadsheetChanges();
     }
   });
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-ranap-only');
+  });
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeAddMonthModal(); closeResetModal(); closeApiConfigModal(); }
+  if (e.key === 'Escape') { closeAddMonthModal(); closeResetModal(); closeApiConfigModal(); closeRekapRanapModal(); }
 });
 
 /* ===== PENGATURAN API & AUTO-SYNC 2 ARAH ===== */
 function refreshMultiDeviceBox() {
-  const url = ($('cfgApiUrl').value || '').trim();
   const statusEl = $('connModeStatus');
+  if (isGas()) {
+    statusEl.className = 'conn-mode-pill embedded';
+    statusEl.innerHTML = '<i class="fa-solid fa-bolt"></i> Mode Google Apps Script (Terhubung Langsung ke Spreadsheet)';
+    $('gasModeInfoBox').classList.remove('hidden');
+    $('vercelUrlGroup').classList.add('hidden');
+    $('vercelTokenGroup').classList.add('hidden');
+    $('multiDeviceBox').classList.add('hidden');
+    $('btnTestApi').classList.add('hidden');
+    return;
+  }
+
+  $('gasModeInfoBox').classList.add('hidden');
+  $('vercelUrlGroup').classList.remove('hidden');
+  $('vercelTokenGroup').classList.remove('hidden');
+  $('multiDeviceBox').classList.remove('hidden');
+  $('btnTestApi').classList.remove('hidden');
+
+  const url = ($('cfgApiUrl').value || '').trim();
   const embedded = (DEFAULT_GAS_API_URL || '').trim();
 
   if (!url) {
@@ -1040,15 +1290,31 @@ async function testApiConnection() {
 }
 
 function saveApiConfig() {
+  const ms = Number($('cfgSyncInterval').value);
+  const cleanMs = isNaN(ms) ? DEFAULT_SYNC_MS : ms;
+  lsSet(LS_SYNC_MS, String(cleanMs));
+
+  if (isGas()) {
+    autoSyncEnabled = cleanMs > 0;
+    updateAutoSyncUI();
+    closeApiConfigModal();
+    if (autoSyncEnabled) {
+      restartAutoSyncLoop();
+      pollSpreadsheetChanges();
+    } else {
+      stopAutoSyncLoop();
+    }
+    showToast('Pengaturan sinkronisasi mode GAS berhasil disimpan.', 'success');
+    return;
+  }
+
   const url = ($('cfgApiUrl').value || '').trim();
   const tok = ($('cfgApiToken').value || '').trim();
-  const ms  = Number($('cfgSyncInterval').value);
 
-  if (url) localStorage.setItem(LS_API_URL, url); else localStorage.removeItem(LS_API_URL);
-  if (tok) localStorage.setItem(LS_API_TOKEN, tok); else localStorage.removeItem(LS_API_TOKEN);
-  localStorage.setItem(LS_SYNC_MS, String(isNaN(ms) ? DEFAULT_SYNC_MS : ms));
+  if (url) lsSet(LS_API_URL, url); else lsRemove(LS_API_URL);
+  if (tok) lsSet(LS_API_TOKEN, tok); else lsRemove(LS_API_TOKEN);
 
-  autoSyncEnabled = ms > 0;
+  autoSyncEnabled = cleanMs > 0;
   updateAutoSyncUI();
   closeApiConfigModal();
 
@@ -1074,7 +1340,7 @@ function updateAutoSyncUI() {
     if (shareBtn) shareBtn.classList.add('hidden');
     return;
   }
-  if (shareBtn && !isGas()) shareBtn.classList.remove('hidden');
+  if (shareBtn) shareBtn.classList.toggle('hidden', isGas());
   if (autoSyncEnabled) {
     btn.className = 'btn-header-action btn-autosync-on';
     btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 2-Arah: ON';
@@ -1090,7 +1356,7 @@ function toggleAutoSync() {
   if (!hasBackend()) return openApiConfigModal();
   autoSyncEnabled = !autoSyncEnabled;
   if (autoSyncEnabled && getSyncIntervalMs() <= 0) {
-    localStorage.setItem(LS_SYNC_MS, String(DEFAULT_SYNC_MS));
+    lsSet(LS_SYNC_MS, String(DEFAULT_SYNC_MS));
   }
   updateAutoSyncUI();
   if (autoSyncEnabled) {
@@ -1125,9 +1391,23 @@ async function pollSpreadsheetChanges() {
   try {
     if (isGas()) {
       google.script.run
-        .withSuccessHandler(b => { isPolling = false; handleBackgroundBundle(b); })
-        .withFailureHandler(() => { isPolling = false; })
-        .getMonthBundle(activeSheet, false);
+        .withSuccessHandler(res => {
+          isPolling = false;
+          if (!res) return;
+          if (res.unchanged) {
+            if (res.syncedAt) $('syncInfoText').textContent = `${getSyncModeLabel()} • ${res.syncedAt}`;
+            $('syncPulseDot').className = 'pulse-dot';
+          } else if (res.data) {
+            handleBackgroundBundle(res.data);
+          } else if (res.rows) {
+            handleBackgroundBundle(res);
+          }
+        })
+        .withFailureHandler(() => {
+          isPolling = false;
+          $('syncPulseDot').className = 'pulse-dot warn';
+        })
+        .pollMonthBundle(activeSheet, currentDataHash || '', false);
       return;
     }
 
@@ -1139,7 +1419,7 @@ async function pollSpreadsheetChanges() {
     });
 
     if (res.unchanged) {
-      if (res.syncedAt) $('syncInfoText').textContent = `2-Arah Aktif • ${res.syncedAt}`;
+      if (res.syncedAt) $('syncInfoText').textContent = `${getSyncModeLabel()} • ${res.syncedAt}`;
       $('syncPulseDot').className = 'pulse-dot';
     } else if (res.data) {
       handleBackgroundBundle(res.data);
@@ -1154,7 +1434,7 @@ async function pollSpreadsheetChanges() {
 function handleBackgroundBundle(newBundle) {
   if (!newBundle || !newBundle.rows) return;
   if (newBundle.dataHash && newBundle.dataHash === currentDataHash) {
-    if (newBundle.syncedAt) $('syncInfoText').textContent = `2-Arah Aktif • ${newBundle.syncedAt}`;
+    if (newBundle.syncedAt) $('syncInfoText').textContent = `${getSyncModeLabel()} • ${newBundle.syncedAt}`;
     return;
   }
 
@@ -1231,6 +1511,426 @@ function buildInputTiles() {
       </div>
       <input type="text" id="${x.id}" class="tile-text-input" placeholder="${x.placeholder||''}" ${x.list?`list="${x.list}"`:''} ${x.required?'required':''} oninput="onFieldInput()">
     </div>`).join('');
+}
+
+/* ===== SECTION 3: REKAPITULASI KEBUTUHAN RAWAT INAP & LAMA MENUNGGU ===== */
+function detectKategoriFromJenis(jenis) {
+  const lower = String(jenis || '').toLowerCase();
+  if (/(observasi|hasil lab|tunggu lab|menunggu lab|r\/?pulang|rencana pulang|pulang)/.test(lower)) {
+    return 'OBSERVASI';
+  }
+  return 'RANAP';
+}
+
+function summarizeRekapTunggu(rt) {
+  const items = Array.isArray(rt?.items) ? rt.items : [];
+  const byBucket = { lt4:0, b4_8:0, b8_12:0, b12_24:0, gt24:0 };
+  let totalRanap = 0, totalObs = 0, totalAll = 0, invalidRows = 0;
+
+  items.forEach(it => {
+    const qty = Math.max(0, parseInt(it.jumlah, 10) || 0);
+    const kat = (it.kategori === 'OBSERVASI') ? 'OBSERVASI' : 'RANAP';
+    if (!String(it.jenis || '').trim() || qty <= 0) invalidRows++;
+    if (byBucket[it.bucket] !== undefined) byBucket[it.bucket] += qty;
+    if (kat === 'OBSERVASI') totalObs += qty;
+    else totalRanap += qty;
+    totalAll += qty;
+  });
+
+  return { byBucket, totalRanap, totalObs, totalAll, count: items.length, invalidRows };
+}
+
+function normalizeRekapStateFromRow(rowRt, shiftCode) {
+  const defCutOff = DEFAULT_CUTOFF_BY_SHIFT[shiftCode] || '06.00 WIB';
+  if (!rowRt || typeof rowRt !== 'object') {
+    return { cutOff: defCutOff, items: [] };
+  }
+  const items = Array.isArray(rowRt.items) ? rowRt.items.map(it => ({
+    uid: ++rtSeq,
+    bucket: WAIT_BUCKETS_META.some(b => b.key === it.bucket) ? it.bucket : 'lt4',
+    jenis: String(it.jenis || ''),
+    kategori: it.kategori === 'OBSERVASI' ? 'OBSERVASI' : 'RANAP',
+    manualKat: true,
+    jumlah: Math.max(1, parseInt(it.jumlah, 10) || 1),
+    kendala: String(it.kendala || '')
+  })) : [];
+  return {
+    cutOff: String(rowRt.cutOff || '').trim() || defCutOff,
+    items
+  };
+}
+
+function buildRekapPayload() {
+  const cutOff = String($('rtCutOff')?.value || '').trim();
+  const items = (currentRekapTunggu.items || []).map(it => ({
+    bucket: it.bucket,
+    jenis: String(it.jenis || '').trim(),
+    kategori: it.kategori === 'OBSERVASI' ? 'OBSERVASI' : 'RANAP',
+    jumlah: Math.max(0, parseInt(it.jumlah, 10) || 0),
+    kendala: String(it.kendala || '').trim()
+  }));
+  if (!items.length) return null;
+  return { cutOff: cutOff || (DEFAULT_CUTOFF_BY_SHIFT[currentShift] || '06.00 WIB'), items };
+}
+
+function renderRekapTungguEditor() {
+  const container = $('rekapTungguContainer');
+  if (!container) return;
+  $('rtCutOff').value = currentRekapTunggu.cutOff || DEFAULT_CUTOFF_BY_SHIFT[currentShift] || '06.00 WIB';
+
+  const stats = summarizeRekapTunggu(currentRekapTunggu);
+
+  container.innerHTML = WAIT_BUCKETS_META.map(bk => {
+    const rows = currentRekapTunggu.items.filter(it => it.bucket === bk.key);
+    const subtotal = stats.byBucket[bk.key] || 0;
+    const rowsHtml = rows.length ? rows.map(it => {
+      const isErr = !String(it.jenis || '').trim() || (parseInt(it.jumlah, 10) || 0) <= 0;
+      const katCls = it.kategori === 'OBSERVASI' ? 'kat-obs' : 'kat-ranap';
+      return `
+        <div class="rt-row ${isErr ? 'rt-row-err' : ''}" data-uid="${it.uid}">
+          <div class="rt-col-jenis">
+            <input type="text" class="rt-input" list="jenisRanapSuggestions" value="${esc(it.jenis)}"
+              placeholder="Contoh: Pro R. Non Inf Perempuan / Observasi lab..."
+              oninput="updateRekapItem(${it.uid}, 'jenis', this.value)">
+          </div>
+          <div>
+            <select class="rt-select ${katCls}" onchange="updateRekapItem(${it.uid}, 'kategori', this.value)">
+              <option value="RANAP" ${it.kategori === 'RANAP' ? 'selected' : ''}>Rencana Ranap</option>
+              <option value="OBSERVASI" ${it.kategori === 'OBSERVASI' ? 'selected' : ''}>Observasi</option>
+            </select>
+          </div>
+          <div class="rt-stepper">
+            <button type="button" class="rt-step-btn" onclick="stepRekapItem(${it.uid}, -1)" aria-label="Kurangi"><i class="fa-solid fa-minus"></i></button>
+            <input type="number" min="1" value="${it.jumlah}" oninput="updateRekapItem(${it.uid}, 'jumlah', this.value)" onwheel="this.blur()">
+            <button type="button" class="rt-step-btn" onclick="stepRekapItem(${it.uid}, 1)" aria-label="Tambah"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <div class="rt-col-kendala">
+            <input type="text" class="rt-input" list="kendalaRanapSuggestions" value="${esc(it.kendala)}"
+              placeholder="Kendala / Keterangan (mis: ruangannya full)"
+              oninput="updateRekapItem(${it.uid}, 'kendala', this.value)">
+          </div>
+          <button type="button" class="rt-del-btn" onclick="removeRekapItem(${it.uid})" title="Hapus baris"><i class="fa-solid fa-trash-can"></i></button>
+        </div>`;
+    }).join('') : `<div class="rt-empty-hint"><i class="fa-regular fa-circle-dot"></i> Tidak ada pasien pada rentang ${esc(bk.label)} (0 pasien).</div>`;
+
+    return `
+      <div class="rt-bucket-card" style="--bk-color:${bk.color};--bk-soft:${bk.soft};">
+        <div class="rt-bucket-head">
+          <div class="rt-bucket-title">
+            <span class="rt-num-badge">${bk.no}</span>
+            <span>Lama Menunggu: ${esc(bk.label)}</span>
+            <span class="rt-total-pill" id="rtBucketTotal-${bk.key}">Total: ${subtotal}</span>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" style="background:#fff;border:1px solid #cbd5e1;" onclick="addRekapItem('${bk.key}')">
+            <i class="fa-solid fa-plus" style="color:${bk.color};"></i> Tambah Baris
+          </button>
+        </div>
+        <div class="rt-bucket-body">${rowsHtml}</div>
+      </div>`;
+  }).join('');
+
+  updateRekapTungguLiveNumbers();
+}
+
+function updateRekapTungguLiveNumbers() {
+  const stats = summarizeRekapTunggu(currentRekapTunggu);
+  WAIT_BUCKETS_META.forEach(bk => {
+    const el = $(`rtBucketTotal-${bk.key}`);
+    if (el) el.textContent = `Total: ${stats.byBucket[bk.key] || 0}`;
+  });
+  $('rtTotalRanap').textContent = stats.totalRanap;
+  $('rtTotalObs').textContent = stats.totalObs;
+  $('rtTotalAll').textContent = stats.totalAll;
+}
+
+function addRekapItem(bucketKey, preset) {
+  const isLt4 = bucketKey === 'lt4';
+  const item = {
+    uid: ++rtSeq,
+    bucket: bucketKey,
+    jenis: preset?.jenis || '',
+    kategori: preset?.kategori || (isLt4 ? 'OBSERVASI' : 'RANAP'),
+    manualKat: Boolean(preset?.kategori),
+    jumlah: Math.max(1, parseInt(preset?.jumlah, 10) || 1),
+    kendala: preset?.kendala || ''
+  };
+  currentRekapTunggu.items.push(item);
+  isFormDirty = true;
+  renderRekapTungguEditor();
+  hitungPreview();
+  setSaveStatus('dirty', 'Ada perubahan belum disimpan');
+}
+
+function updateRekapItem(uid, field, value) {
+  const it = currentRekapTunggu.items.find(x => x.uid === uid);
+  if (!it) return;
+
+  if (field === 'jenis') {
+    it.jenis = value;
+    if (!it.manualKat && String(value || '').trim()) {
+      const detected = detectKategoriFromJenis(value);
+      if (it.kategori !== detected) {
+        it.kategori = detected;
+        const rowEl = document.querySelector(`.rt-row[data-uid="${uid}"]`);
+        const sel = rowEl ? rowEl.querySelector('select') : null;
+        if (sel) {
+          sel.value = detected;
+          sel.className = `rt-select ${detected === 'OBSERVASI' ? 'kat-obs' : 'kat-ranap'}`;
+        }
+      }
+    }
+  } else if (field === 'kategori') {
+    it.kategori = value === 'OBSERVASI' ? 'OBSERVASI' : 'RANAP';
+    it.manualKat = true;
+    const rowEl = document.querySelector(`.rt-row[data-uid="${uid}"]`);
+    const sel = rowEl ? rowEl.querySelector('select') : null;
+    if (sel) sel.className = `rt-select ${it.kategori === 'OBSERVASI' ? 'kat-obs' : 'kat-ranap'}`;
+  } else if (field === 'jumlah') {
+    const n = parseInt(value, 10);
+    it.jumlah = (isNaN(n) || n < 0) ? 0 : n;
+  } else if (field === 'kendala') {
+    it.kendala = value;
+  }
+
+  const rowEl = document.querySelector(`.rt-row[data-uid="${uid}"]`);
+  if (rowEl) {
+    const isErr = !String(it.jenis || '').trim() || (parseInt(it.jumlah, 10) || 0) <= 0;
+    rowEl.classList.toggle('rt-row-err', isErr);
+  }
+
+  isFormDirty = true;
+  updateRekapTungguLiveNumbers();
+  hitungPreview();
+  setSaveStatus('dirty', 'Ada perubahan belum disimpan');
+}
+
+function stepRekapItem(uid, delta) {
+  const it = currentRekapTunggu.items.find(x => x.uid === uid);
+  if (!it) return;
+  it.jumlah = Math.max(1, (parseInt(it.jumlah, 10) || 0) + delta);
+  const rowEl = document.querySelector(`.rt-row[data-uid="${uid}"]`);
+  const inp = rowEl ? rowEl.querySelector('input[type="number"]') : null;
+  if (inp) inp.value = it.jumlah;
+  isFormDirty = true;
+  updateRekapTungguLiveNumbers();
+  hitungPreview();
+  setSaveStatus('dirty', 'Ada perubahan belum disimpan');
+}
+
+function removeRekapItem(uid) {
+  currentRekapTunggu.items = currentRekapTunggu.items.filter(x => x.uid !== uid);
+  isFormDirty = true;
+  renderRekapTungguEditor();
+  hitungPreview();
+  setSaveStatus('dirty', 'Ada perubahan belum disimpan');
+}
+
+function onRekapCutOffInput() {
+  currentRekapTunggu.cutOff = $('rtCutOff').value;
+  isFormDirty = true;
+  setSaveStatus('dirty', 'Ada perubahan belum disimpan');
+}
+
+function tarikDariAntreanRuangan() {
+  const generated = [];
+  ruanganIds.forEach(id => {
+    const qty = valNum(id);
+    if (qty > 0) {
+      const m = ROOM_TO_REKAP_MAP[id];
+      generated.push({
+        uid: ++rtSeq,
+        bucket: m ? m.bucket : 'b4_8',
+        jenis: m ? m.jenis : `Pro ${id}`,
+        kategori: m ? m.kategori : 'RANAP',
+        manualKat: true,
+        jumlah: qty,
+        kendala: m ? m.kendala : ''
+      });
+    }
+  });
+
+  if (!generated.length) {
+    return showToast('Isi angka pada Bagian 2 (Antrean Ruangan) terlebih dahulu sebelum menarik data.', 'info');
+  }
+
+  currentRekapTunggu.items = generated;
+  if (!String($('rtCutOff').value || '').trim()) {
+    currentRekapTunggu.cutOff = DEFAULT_CUTOFF_BY_SHIFT[currentShift] || '06.00 WIB';
+  }
+  isFormDirty = true;
+  renderRekapTungguEditor();
+  hitungPreview();
+  setSaveStatus('dirty', 'Rincian ditarik dari Antrean Ruangan — silakan sesuaikan lama menunggu');
+  showToast(`${generated.length} rincian berhasil ditarik! Silakan sesuaikan kelompok lama menunggu & kendala.`, 'success');
+}
+
+function clearRekapTunggu() {
+  currentRekapTunggu.items = [];
+  isFormDirty = true;
+  renderRekapTungguEditor();
+  hitungPreview();
+  setSaveStatus('dirty', 'Rincian lama menunggu dikosongkan');
+  showToast('Rincian lama menunggu berhasil dikosongkan.', 'info');
+}
+
+function focusRekapTunggu() {
+  const el = $('cardRekapTunggu');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ===== MODAL PREVIEW & CETAK FORMULIR RESMI ===== */
+function renderOfficialRekapHtml(ctx) {
+  const { tgl, shift, sheetName, rt } = ctx;
+  const items = Array.isArray(rt?.items) ? rt.items : [];
+  const cutOff = String(rt?.cutOff || DEFAULT_CUTOFF_BY_SHIFT[shift] || '06.00 WIB');
+  const stats = summarizeRekapTunggu(rt);
+  const shiftLbl = { P:'Pagi (P)', S:'Sore (S)', M:'Malam (M)' }[shift] || shift;
+
+  const bodyRows = WAIT_BUCKETS_META.map(bk => {
+    const bItems = items.filter(it => it.bucket === bk.key);
+    const sub = stats.byBucket[bk.key] || 0;
+    let html = `
+      <tr class="ot-bucket-row">
+        <td style="width:42px;text-align:center;">${bk.no}</td>
+        <td style="width:125px;text-align:left;">${esc(bk.label)}</td>
+        <td style="width:65px;text-align:center;">${sub}</td>
+        <td></td>
+        <td style="width:68px;"></td>
+        <td></td>
+      </tr>`;
+    if (bItems.length) {
+      html += bItems.map(it => `
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td style="text-align:left;">${esc(it.jenis)} <span style="font-size:10px;color:#475569;font-weight:700;">[${it.kategori === 'OBSERVASI' ? 'Observasi' : 'Ranap'}]</span></td>
+          <td style="text-align:center;font-weight:800;">${it.jumlah}</td>
+          <td style="text-align:left;">${esc(it.kendala || '-')}</td>
+        </tr>`).join('');
+    } else {
+      html += `
+        <tr>
+          <td>&nbsp;</td><td></td><td></td><td style="text-align:left;color:#94a3b8;font-style:italic;">-</td><td></td><td></td>
+        </tr>`;
+    }
+    return html;
+  }).join('');
+
+  return `
+    <h4 class="official-title">LAPORAN REKAPITULASI KEBUTUHAN RAWAT INAP DARI IGD</h4>
+    <table class="official-meta" style="width:auto;border:none;margin-bottom:10px;">
+      <tr><td>Tanggal</td><td>: ${esc(formatTanggalHariIndo(tgl, sheetName))}</td></tr>
+      <tr><td>Jam Cut Off</td><td>: ${esc(cutOff)} (Shift ${esc(shiftLbl)})</td></tr>
+    </table>
+    <table class="official-table">
+      <thead>
+        <tr>
+          <th style="width:42px;">No.</th>
+          <th style="width:125px;">Lama Menunggu</th>
+          <th style="width:65px;">TOTAL</th>
+          <th>Jenis Pasien / Kebutuhan Ruangan</th>
+          <th style="width:68px;">Jumlah</th>
+          <th>Kendala / Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${bodyRows}
+        <tr class="ot-ranap-row">
+          <td></td>
+          <td style="text-align:left;">RENCANA RANAP</td>
+          <td style="text-align:center;">${stats.totalRanap}</td>
+          <td></td>
+          <td style="text-align:center;">${stats.totalRanap}</td>
+          <td></td>
+        </tr>
+        <tr class="ot-obs-row">
+          <td></td>
+          <td style="text-align:left;">OBSERVASI</td>
+          <td style="text-align:center;">${stats.totalObs}</td>
+          <td></td>
+          <td style="text-align:center;">${stats.totalObs}</td>
+          <td></td>
+        </tr>
+        <tr class="ot-total-row">
+          <td></td>
+          <td style="text-align:left;">TOTAL PASIEN DI IGD</td>
+          <td style="text-align:center;">${stats.totalAll}</td>
+          <td></td>
+          <td style="text-align:center;">${stats.totalAll}</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>`;
+}
+
+function openRekapRanapModal(customCtx) {
+  modalPreviewCtx = customCtx || {
+    tgl: $('tgl').value,
+    shift: currentShift,
+    sheetName: $('sheetName').value,
+    rt: buildRekapPayload() || { cutOff: $('rtCutOff').value || DEFAULT_CUTOFF_BY_SHIFT[currentShift], items: [] }
+  };
+  $('officialRekapContent').innerHTML = renderOfficialRekapHtml(modalPreviewCtx);
+  $('modalRekapRanap').classList.add('show');
+}
+const closeRekapRanapModal = () => $('modalRekapRanap').classList.remove('show');
+
+function cetakFormulirRanap() {
+  document.body.classList.add('print-ranap-only');
+  window.print();
+}
+
+function formatWaRekapRanapText(ctx) {
+  const { tgl, shift, sheetName, rt } = ctx;
+  const items = Array.isArray(rt?.items) ? rt.items : [];
+  const cutOff = String(rt?.cutOff || DEFAULT_CUTOFF_BY_SHIFT[shift] || '06.00 WIB');
+  const stats = summarizeRekapTunggu(rt);
+  const shiftLbl = { P:'PAGI (P)', S:'SORE (S)', M:'MALAM (M)' }[shift] || shift;
+
+  const lines = [
+    `*LAPORAN REKAPITULASI KEBUTUHAN RAWAT INAP DARI IGD* 🏥`,
+    `📅 Tanggal: ${formatTanggalHariIndo(tgl, sheetName)}`,
+    `⏰ Jam Cut Off: ${cutOff} | Shift ${shiftLbl}`,
+    ``
+  ];
+
+  WAIT_BUCKETS_META.forEach(bk => {
+    const bItems = items.filter(it => it.bucket === bk.key);
+    const sub = stats.byBucket[bk.key] || 0;
+    lines.push(`*${bk.no}. Lama Menunggu ${bk.label} (Total: ${sub})*`);
+    if (bItems.length) {
+      bItems.forEach(it => {
+        const ket = it.kendala ? ` — _${it.kendala}_` : '';
+        lines.push(`   • ${it.jenis}: ${it.jumlah} psn${ket}`);
+      });
+    } else {
+      lines.push(`   • Nihil (0)`);
+    }
+  });
+
+  lines.push(``);
+  lines.push(`🟢 *RENCANA RANAP:* ${stats.totalRanap} pasien`);
+  lines.push(`🔵 *OBSERVASI:* ${stats.totalObs} pasien`);
+  lines.push(`👉 *TOTAL PASIEN DI IGD:* ${stats.totalAll} pasien`);
+  return lines.join('\n');
+}
+
+function salinWaRekapRanap() {
+  if (!modalPreviewCtx) return;
+  copyTextSafe(formatWaRekapRanapText(modalPreviewCtx), 'Format WA Rekap Kebutuhan Rawat Inap berhasil disalin!');
+}
+
+function openRekapRanapFromHistory(tgl, shift) {
+  if (!monthData?.rows) return;
+  const idx = getSlotIdx(tgl, shift);
+  const item = monthData.rows[idx];
+  if (!item) return;
+  openRekapRanapModal({
+    tgl, shift,
+    sheetName: $('sheetName').value,
+    rt: item.rekapTunggu || { cutOff: DEFAULT_CUTOFF_BY_SHIFT[shift], items: [] }
+  });
 }
 
 /* ===== PARSER TANGGAL & MODAL BULAN BARU ===== */
@@ -1337,7 +2037,7 @@ function applyMonthBundle(bundle, notify, reloadForm = true) {
   $('ppjaMonthLabel').textContent = bundle.activeSheet;
   $('ppjaAuditTabLabel').textContent = auditTab;
   $('syncInfoText').textContent = hasBackend()
-    ? `${autoSyncEnabled ? '2-Arah Aktif' : 'Tersinkron'} • ${bundle.syncedAt || ''}`
+    ? `${getSyncModeLabel()} • ${bundle.syncedAt || ''}`
     : 'Mode Preview Lokal';
   $('ppjaSyncFeedback').className = 'ppja-sync-feedback';
   updateAutoSyncUI();
@@ -1416,7 +2116,7 @@ function computeAnalytics() {
   const tot = {pAwal:0,baru:0,pindah:0,plg:0,paps:0,rujuk:0,plus:0,doa:0,sisaPasien:0,sisaRuangan:0};
 
   rows.forEach(item => {
-    const p = item.pasien, r = item.ruangan;
+    const p = item.pasien, r = item.ruangan, rt = item.rekapTunggu || null;
     const ct = String(p.cuciTangan||'').trim(), apd = String(p.penggunaanApd||'').trim(), ppja = String(p.ppja||'').trim();
     if (ppja) ppjaSet.add(ppja.replace(/\s+/g,' '));
 
@@ -1430,7 +2130,8 @@ function computeAnalytics() {
 
     const hasP = pasienNumIds.some(k => p[k] !== '' && p[k] !== null && p[k] !== undefined);
     const hasR = ruanganIds.some(k => toNum(r[k]) > 0);
-    if (hasP || ct || apd || ppja || hasR || toNum(p.sisa) !== 0 || toNum(r.sisa) !== 0) {
+    const hasRt = Boolean(rt && Array.isArray(rt.items) && rt.items.length > 0);
+    if (hasP || ct || apd || ppja || hasR || hasRt || toNum(p.sisa) !== 0 || toNum(r.sisa) !== 0) {
       const pAwal=toNum(p.pAwal), baru=toNum(p.baru), pindah=toNum(p.pindahRanap), plg=toNum(p.plg);
       const paps=toNum(p.paps), rujuk=toNum(p.rujuk), plus=toNum(p.plus), doa=toNum(p.doa);
       const keluar = pindah+plg+paps+rujuk+plus+doa, sisaP = (pAwal+baru)-keluar;
@@ -1446,7 +2147,7 @@ function computeAnalytics() {
       d.baru += baru; d.keluar += keluar; if (sisaP > d.maxSisa) d.maxSisa = sisaP;
       dateCountMap[item.tgl] = (dateCountMap[item.tgl] || 0) + 1;
 
-      filledRows.push({tgl:item.tgl,shift:item.shift,pAwal,baru,pindah,plg,paps,rujuk,plus,doa,cuciTangan:ct,penggunaanApd:apd,ppja,sisaPasien:sisaP,sisaRuangan:totR,rooms});
+      filledRows.push({tgl:item.tgl,shift:item.shift,pAwal,baru,pindah,plg,paps,rujuk,plus,doa,cuciTangan:ct,penggunaanApd:apd,ppja,sisaPasien:sisaP,sisaRuangan:totR,rooms,rekapTunggu:rt});
     }
   });
 
@@ -1598,6 +2299,9 @@ function loadShiftFromMemory() {
   pasienIds.forEach(id => { const v = item.pasien[id]; $(id).value = (v === '' || v == null) ? '' : v; });
   ruanganIds.forEach(id => { const v = item.ruangan[id]; $(id).value = (v === '' || v == null) ? '' : v; });
 
+  currentRekapTunggu = normalizeRekapStateFromRow(item.rekapTunggu, currentShift);
+  renderRekapTungguEditor();
+
   const banner = $('handoverBanner');
   if (idx > 0) {
     const prev = monthData.rows[idx - 1], p = prev.pasien;
@@ -1625,10 +2329,45 @@ function hitungPreview() {
   const ppja = valText('ppja');
   isPpjaFilled = ppja.length > 0;
 
+  const rtStats = summarizeRekapTunggu(currentRekapTunggu);
+  const rtFilled = rtStats.count > 0;
+  const rtDiff = sisa - rtStats.totalAll;
+  const rtHasInvalidRow = rtFilled && rtStats.invalidRows > 0;
+  const rtMismatch = rtFilled && rtDiff !== 0;
+  isRekapTungguValid = !rtHasInvalidRow && !rtMismatch;
+
   $('liveMasuk').textContent = masuk;
   $('liveKeluar').textContent = keluar;
   $('previewSisaPasien').textContent = sisa;
   $('previewAntreanRuangan').textContent = antrean;
+
+  // Status Section 3 Summary Box & Sticky Chip
+  const rtTotalBox = $('rtTotalBox');
+  const rtStatusTxt = $('rtSyncStatusBadge');
+  const stickyRt = $('stickyRtChip');
+
+  if (!rtFilled) {
+    rtTotalBox.className = 'rt-sum-box rt-sum-total';
+    rtStatusTxt.textContent = sisa > 0 ? `Belum diisi (opsional • klik "Tarik dari Antrean")` : 'Nihil (0 pasien)';
+    stickyRt.className = 'balance-chip neutral clickable';
+    stickyRt.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Lama Tunggu: Kosong`;
+  } else if (rtHasInvalidRow) {
+    rtTotalBox.className = 'rt-sum-box rt-sum-total err';
+    rtStatusTxt.textContent = `${rtStats.invalidRows} baris belum lengkap (Jenis/Jumlah)`;
+    stickyRt.className = 'balance-chip mismatch clickable';
+    stickyRt.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Lama Tunggu: Baris Belum Lengkap`;
+  } else if (rtMismatch) {
+    const arahRt = rtDiff > 0 ? `Kurang ${rtDiff}` : `Lebih ${Math.abs(rtDiff)}`;
+    rtTotalBox.className = 'rt-sum-box rt-sum-total err';
+    rtStatusTxt.textContent = `Selisih dgn Sisa (${sisa}): ${arahRt} pasien`;
+    stickyRt.className = 'balance-chip mismatch clickable';
+    stickyRt.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Lama Tunggu: ${rtStats.totalAll} ≠ Sisa ${sisa} (${arahRt})`;
+  } else {
+    rtTotalBox.className = 'rt-sum-box rt-sum-total ok';
+    rtStatusTxt.textContent = `Sinkron dengan Sisa Pasien (${sisa}) ✓`;
+    stickyRt.className = 'balance-chip ok clickable';
+    stickyRt.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Lama Tunggu: ${rtStats.totalAll} (Ranap ${rtStats.totalRanap} • Obs ${rtStats.totalObs}) ✓`;
+  }
 
   $('tile-ppja').classList.toggle('field-missing', !isPpjaFilled);
   $('tile-ppja').classList.toggle('field-valid', isPpjaFilled);
@@ -1638,6 +2377,7 @@ function hitungPreview() {
     : `<i class="fa-solid fa-user-nurse"></i> PPJA: Wajib Diisi`;
 
   const ppjaBtn = !isPpjaFilled ? `<button type="button" class="btn btn-rose-soft btn-sm" onclick="focusPpjaInput()"><i class="fa-solid fa-user-nurse"></i> Isi Nama PPJA</button>` : '';
+  const rtBtn = !isRekapTungguValid ? `<button type="button" class="btn btn-purple btn-sm" onclick="focusRekapTunggu()"><i class="fa-solid fa-hourglass-half"></i> Cek Bagian 3</button>` : '';
   const alertBox = $('validationAlert'), chip = $('stickyBalanceChip'), btn = $('btnSimpan');
 
   if (sisa < 0) {
@@ -1657,6 +2397,17 @@ function hitungPreview() {
     alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-scale-unbalanced"></i><span><strong>Sisa Pasien &amp; Antrean Harus Sama!</strong> Rincian ruangan ${diff>0?`kurang ${diff}`:`kelebihan ${Math.abs(diff)}`} pasien dari Sisa (${sisa}).${!isPpjaFilled?' <strong>Nama PPJA Shift</strong> juga wajib diisi.':''}</span></div>${ppjaBtn}`;
     chip.className = 'balance-chip mismatch'; chip.innerHTML = `<i class="fa-solid fa-scale-unbalanced"></i> Sisa: ${sisa} &ne; Antrean: ${antrean} (${arah})`;
     btn.disabled = true;
+  } else if (!isRekapTungguValid) {
+    isDataBalanced = true;
+    $('liveSisaBox').classList.remove('danger'); $('liveRoomBox').classList.remove('danger');
+    $('roomMatchTag').textContent = 'SINKRON ✓';
+    chip.className = 'balance-chip ok'; chip.innerHTML = `<i class="fa-solid fa-circle-check"></i> Sisa: ${sisa} = Antrean: ${antrean} (Sinkron)`;
+    const alasan = rtHasInvalidRow
+      ? `Ada ${rtStats.invalidRows} baris di Bagian 3 (Rekap Lama Menunggu) yang Jenis Pasien atau Jumlahnya masih kosong.`
+      : `Total Bagian 3 (Rekap Lama Menunggu = ${rtStats.totalAll}) tidak sama dengan Sisa Pasien (${sisa}).`;
+    alertBox.className = 'alert-box error';
+    alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-hourglass-half"></i><span><strong>Periksa Bagian 3 (Lama Menunggu)!</strong> ${alasan}</span></div>${rtBtn}${ppjaBtn}`;
+    btn.disabled = true;
   } else if (!isPpjaFilled) {
     isDataBalanced = true;
     $('liveSisaBox').classList.remove('danger'); $('liveRoomBox').classList.remove('danger');
@@ -1669,8 +2420,9 @@ function hitungPreview() {
     isDataBalanced = true;
     $('liveSisaBox').classList.remove('danger'); $('liveRoomBox').classList.remove('danger');
     $('roomMatchTag').textContent = 'SINKRON ✓';
+    const rtNote = rtFilled ? ` &bull; Rekap Lama Tunggu: <strong>${rtStats.totalRanap} Ranap + ${rtStats.totalObs} Observasi</strong>` : '';
     alertBox.className = 'alert-box success';
-    alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-circle-check"></i><span><strong>Siap Disimpan!</strong> Sisa Pasien (${sisa}) sinkron dengan Total Antrean Ruangan (${antrean}) &amp; PPJA: <strong>${esc(ppja)}</strong>.</span></div>`;
+    alertBox.innerHTML = `<div class="alert-content"><i class="fa-solid fa-circle-check"></i><span><strong>Siap Disimpan!</strong> Sisa Pasien (${sisa}) sinkron dengan Total Antrean Ruangan (${antrean})${rtNote} &amp; PPJA: <strong>${esc(ppja)}</strong>.</span></div>`;
     chip.className = 'balance-chip ok'; chip.innerHTML = `<i class="fa-solid fa-circle-check"></i> Sisa: ${sisa} = Antrean: ${antrean} (Sinkron)`;
     btn.disabled = false;
   }
@@ -1679,7 +2431,7 @@ function hitungPreview() {
 function setSaveStatus(state, text) {
   const el = $('saveStatus');
   el.className = 'save-status ' + state;
-  el.innerHTML = `<i class="fa-solid ${state==='dirty'?'fa-pen-to-square':(state==='saved'?'fa-circle-check':'fa-circle-info')}"></i> ${text}`;
+  el.innerHTML = `<i class="fa-solid ${state==='dirty'?'fa-pen-to-square':(state==='saved'?'fa-circle-check':'fa-circle-info')}"></i> ${esc(text)}`;
 }
 
 function terapkanOperan() {
@@ -1693,16 +2445,20 @@ const closeResetModal = () => $('modalResetForm').classList.remove('show');
 function confirmResetForm() {
   closeResetModal();
   [...pasienIds,...ruanganIds].forEach(id => $(id).value = '');
-  onFieldInput(); showToast('Isian form berhasil dikosongkan.', 'info');
+  currentRekapTunggu = { cutOff: DEFAULT_CUTOFF_BY_SHIFT[currentShift] || '06.00 WIB', items: [] };
+  renderRekapTungguEditor();
+  onFieldInput(); showToast('Isian form & rincian lama menunggu berhasil dikosongkan.', 'info');
 }
 
 async function simpanData() {
   hitungPreview();
   if (!isDataBalanced) return showToast('Gagal menyimpan: Sisa Pasien dan Total Antrean Ruangan harus sama!', 'error');
+  if (!isRekapTungguValid) { focusRekapTunggu(); return showToast('Gagal menyimpan: Periksa kesesuaian Bagian 3 (Rekap Lama Menunggu) dengan Sisa Pasien!', 'error'); }
   if (!isPpjaFilled) { focusPpjaInput(); return showToast('Gagal menyimpan: Nama PPJA Shift wajib diisi!', 'error'); }
 
   const btn = $('btnSimpan'), tgl = $('tgl').value;
-  const payload = { sheetName:$('sheetName').value, tgl, shift:currentShift, pasien:{}, ruangan:{} };
+  const rekapPayload = buildRekapPayload();
+  const payload = { sheetName:$('sheetName').value, tgl, shift:currentShift, pasien:{}, ruangan:{}, rekapTunggu: rekapPayload };
   pasienNumIds.forEach(id => payload.pasien[id] = $(id).value);
   pasienTextIds.forEach(id => payload.pasien[id] = valText(id));
   ruanganIds.forEach(id => payload.ruangan[id] = $(id).value);
@@ -1721,9 +2477,10 @@ async function simpanData() {
         monthData.rows[idx].pasien.sisa = res.sisaPasien;
         ruanganIds.forEach(id => { const v = payload.ruangan[id]; monthData.rows[idx].ruangan[id] = (v === '' || v == null) ? '' : Number(v); });
         monthData.rows[idx].ruangan.sisa = res.sisaRuangan;
+        monthData.rows[idx].rekapTunggu = payload.rekapTunggu;
       }
       if (res.dataHash) currentDataHash = res.dataHash;
-      if (res.syncedAt) $('syncInfoText').textContent = `${autoSyncEnabled ? '2-Arah Aktif' : 'Tersinkron'} • ${res.syncedAt}`;
+      if (res.syncedAt) $('syncInfoText').textContent = `${getSyncModeLabel()} • ${res.syncedAt}`;
       if (res.auditSheetName) $('ppjaAuditTabLabel').textContent = res.auditSheetName;
       hitungPreview(); recomputeAndRenderAll();
     }
@@ -1841,7 +2598,7 @@ async function tulisRekapPpjaKeSheet() {
 
   const onSuccess = res => {
     reset();
-    if (res?.syncedAt) $('syncInfoText').textContent = `${autoSyncEnabled ? '2-Arah Aktif' : 'Tersinkron'} • ${res.syncedAt}`;
+    if (res?.syncedAt) $('syncInfoText').textContent = `${getSyncModeLabel()} • ${res.syncedAt}`;
     if (res?.auditSheetName) $('ppjaAuditTabLabel').textContent = res.auditSheetName;
     const m = res?.message || 'Rekap Audit PPJA berhasil ditulis.';
     setFb('ok', `<i class="fa-solid fa-circle-check"></i> ${esc(m)}`); showToast(m, 'success');
@@ -1894,9 +2651,14 @@ function renderRekapView() {
     : `<span class="badge badge-room-warn">${r.sisaRuangan} <i class="fa-solid fa-triangle-exclamation"></i></span>`;
 
   if (!rekapFullCols) {
-    $('rekapThead').innerHTML = `<tr><th>Tgl</th><th>Shift</th><th>P. Awal</th><th>Baru</th><th>Ranap</th><th>Pulang</th><th>PAPS</th><th>Rujuk</th><th>PLUS/DOA</th><th>Sisa Pasien</th><th>Antrean</th><th style="text-align:left;">Rincian Kebutuhan Ruangan</th><th class="no-print">Aksi</th></tr>`;
+    $('rekapThead').innerHTML = `<tr><th>Tgl</th><th>Shift</th><th>P. Awal</th><th>Baru</th><th>Ranap</th><th>Pulang</th><th>PAPS</th><th>Rujuk</th><th>PLUS/DOA</th><th>Sisa Pasien</th><th>Antrean</th><th style="text-align:left;">Rincian Kebutuhan Ruangan &amp; Lama Tunggu</th><th class="no-print">Aksi</th></tr>`;
     $('rekapBody').innerHTML = rows.length ? rows.map(r => {
       const tags = allRoomMeta.filter(m => (r.rooms[m.id]||0) > 0).map(m => `<span class="room-tag" style="--rt-color:${m.color};--rt-soft:${m.soft};"><i class="fa-solid ${m.icon}"></i> ${m.short}: ${r.rooms[m.id]}</span>`).join('');
+      const hasRt = Boolean(r.rekapTunggu && Array.isArray(r.rekapTunggu.items) && r.rekapTunggu.items.length > 0);
+      const rtStats = hasRt ? summarizeRekapTunggu(r.rekapTunggu) : null;
+      const rtPill = hasRt
+        ? `<span class="room-tag" style="--rt-color:#6d28d9;--rt-soft:#ede9fe;cursor:pointer;" onclick="openRekapRanapFromHistory(${r.tgl},'${r.shift}')" title="Klik untuk buka formulir Rekap Kebutuhan Rawat Inap"><i class="fa-solid fa-hourglass-half"></i> Ranap: ${rtStats.totalRanap} | Obs: ${rtStats.totalObs}</span>`
+        : '';
       return `<tr>
         <td><strong>Tgl ${r.tgl}</strong></td>
         <td><span class="badge badge-${r.shift}"><i class="fa-solid ${sIc[r.shift]}"></i> ${r.shift}</span></td>
@@ -1904,8 +2666,11 @@ function renderRekapView() {
         <td style="color:var(--emerald);font-weight:700;">${r.pindah}</td><td>${r.plg}</td><td>${r.paps}</td><td>${r.rujuk}</td>
         <td style="color:${(r.plus+r.doa)>0?'var(--rose)':'var(--muted)'};font-weight:700;">${r.plus}/${r.doa}</td>
         <td><span class="badge badge-sisa">${r.sisaPasien}</span></td><td>${badgeR(r)}</td>
-        <td><div class="room-tags-cell">${tags || '<span style="color:var(--muted);font-size:11.5px;">Tidak ada antrean (0)</span>'}</div></td>
-        <td class="no-print"><button class="btn btn-soft btn-sm" onclick="editFromRekap(${r.tgl},'${r.shift}')"><i class="fa-solid fa-pen-to-square" style="color:var(--blue);"></i> Edit</button></td>
+        <td><div class="room-tags-cell">${tags || '<span style="color:var(--muted);font-size:11.5px;">Tidak ada antrean (0)</span>'}${rtPill}</div></td>
+        <td class="no-print" style="white-space:nowrap;">
+          <button class="btn btn-soft btn-sm" onclick="editFromRekap(${r.tgl},'${r.shift}')"><i class="fa-solid fa-pen-to-square" style="color:var(--blue);"></i> Edit</button>
+          ${hasRt ? `<button class="btn btn-purple btn-sm" onclick="openRekapRanapFromHistory(${r.tgl},'${r.shift}')" title="Preview / Cetak Formulir Rekap Ranap"><i class="fa-solid fa-file-medical"></i></button>` : ''}
+        </td>
       </tr>`;
     }).join('') : `<tr><td colspan="13" style="padding:26px;color:var(--muted);">Tidak ada data laporan shift pada filter <strong>${tglTxt} (${shiftTxt})</strong>.</td></tr>`;
   } else {
@@ -1929,12 +2694,33 @@ function editFromRekap(tgl, shift) {
 function salinLaporanWA() {
   hitungPreview();
   if (!isDataBalanced) return showToast('Samakan dulu Sisa Pasien dan Total Antrean Ruangan.', 'error');
+  if (!isRekapTungguValid) { focusRekapTunggu(); return showToast('Periksa dulu kesesuaian Bagian 3 (Rekap Lama Menunggu) sebelum menyalin WA.', 'error'); }
   if (!isPpjaFilled) { focusPpjaInput(); return showToast('Isi dulu Nama PPJA Shift sebelum menyalin laporan WA.', 'error'); }
 
   const masuk = valNum('pAwal') + valNum('baru');
   const keluar = valNum('pindahRanap')+valNum('plg')+valNum('paps')+valNum('rujuk')+valNum('plus')+valNum('doa');
   const sisa = masuk - keluar, totalAntrean = ruanganIds.reduce((s,id)=>s+valNum(id),0);
   const rooms = allRoomMeta.map(m => ({l:m.label,v:valNum(m.id)})).filter(x=>x.v>0).map(x=>`• ${x.l}: ${x.v}`).join('\n');
+
+  const rtPayload = buildRekapPayload();
+  let rtBlock = '';
+  if (rtPayload && rtPayload.items.length > 0) {
+    const rtStats = summarizeRekapTunggu(rtPayload);
+    const rtLines = [`\n*3. REKAP LAMA MENUNGGU & KENDALA (Cut Off: ${rtPayload.cutOff})*`];
+    WAIT_BUCKETS_META.forEach(bk => {
+      const bItems = rtPayload.items.filter(it => it.bucket === bk.key);
+      const sub = rtStats.byBucket[bk.key] || 0;
+      if (sub > 0) {
+        rtLines.push(`${bk.no}. *${bk.label}* (${sub} psn):`);
+        bItems.forEach(it => {
+          const ket = it.kendala ? ` (${it.kendala})` : '';
+          rtLines.push(`   - ${it.jenis}: ${it.jumlah}${ket}`);
+        });
+      }
+    });
+    rtLines.push(`🟢 Rencana Ranap: *${rtStats.totalRanap}* | 🔵 Observasi: *${rtStats.totalObs}* | Total: *${rtStats.totalAll}*`);
+    rtBlock = '\n' + rtLines.join('\n');
+  }
 
   const text = `*LAPORAN OPERAN SHIFT IGD* 🏥
 📅 Tanggal/Hari: ${formatTanggalHariIndo($('tgl').value, $('sheetName').value)}
@@ -1952,7 +2738,7 @@ function salinLaporanWA() {
 👉 *SISA PASIEN IGD: ${sisa}*
 
 *2. RINCIAN ANTREAN RUANGAN (Total: ${totalAntrean})*
-${rooms || '• Tidak ada antrean ruangan (0)'}
+${rooms || '• Tidak ada antrean ruangan (0)'}${rtBlock}
 
 _Dikirim via IGD Smart Dashboard (Sinkron ✓)_`;
 
@@ -1963,14 +2749,36 @@ const csvCell = v => { const s = String(v ?? ''); return /[,"\n]/.test(s) ? `"${
 function downloadCsv(filename, lines) {
   const blob = new Blob(['\uFEFF' + lines.join('\n')], {type:'text/csv;charset=utf-8;'});
   const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function formatRekapTungguCsv(rt) {
+  if (!rt || !Array.isArray(rt.items) || !rt.items.length) return '';
+  const mapLbl = Object.fromEntries(WAIT_BUCKETS_META.map(b => [b.key, b.label]));
+  return rt.items.map(it => `[${mapLbl[it.bucket]||it.bucket}] ${it.jenis} (${it.kategori}): ${it.jumlah}${it.kendala ? ' - ' + it.kendala : ''}`).join(' | ');
 }
 
 function exportCSV() {
   const rows = getFilteredRekapRows();
   if (!rows.length) return showToast('Belum ada data pada filter aktif untuk diekspor.', 'error');
-  const lines = [['Tanggal','Shift','P.Awal','Baru','Pindah/Ranap','Pulang','PAPS','Rujuk','PLUS','DOA','Sisa Pasien','Cuci Tangan','Penggunaan APD','PPJA','Total Antrean','Status',...allRoomMeta.map(m=>m.label)].map(csvCell).join(',')];
-  rows.forEach(r => lines.push([r.tgl,r.shift,r.pAwal,r.baru,r.pindah,r.plg,r.paps,r.rujuk,r.plus,r.doa,r.sisaPasien,r.cuciTangan,r.penggunaanApd,r.ppja,r.sisaRuangan,r.sisaPasien===r.sisaRuangan?'SINKRON':'SELISIH',...allRoomMeta.map(m=>r.rooms[m.id]||0)].map(csvCell).join(',')));
+  const lines = [['Tanggal','Shift','P.Awal','Baru','Pindah/Ranap','Pulang','PAPS','Rujuk','PLUS','DOA','Sisa Pasien','Cuci Tangan','Penggunaan APD','PPJA','Total Antrean','Status',...allRoomMeta.map(m=>m.label),'Jam Cut Off','Rencana Ranap (Rekap)','Observasi (Rekap)','Rincian Lama Menunggu & Kendala'].map(csvCell).join(',')];
+  rows.forEach(r => {
+    const rt = r.rekapTunggu;
+    const rtStats = (rt && Array.isArray(rt.items) && rt.items.length) ? summarizeRekapTunggu(rt) : null;
+    lines.push([
+      r.tgl,r.shift,r.pAwal,r.baru,r.pindah,r.plg,r.paps,r.rujuk,r.plus,r.doa,r.sisaPasien,
+      r.cuciTangan,r.penggunaanApd,r.ppja,r.sisaRuangan,r.sisaPasien===r.sisaRuangan?'SINKRON':'SELISIH',
+      ...allRoomMeta.map(m=>r.rooms[m.id]||0),
+      rt?.cutOff || '',
+      rtStats ? rtStats.totalRanap : '',
+      rtStats ? rtStats.totalObs : '',
+      formatRekapTungguCsv(rt)
+    ].map(csvCell).join(','));
+  });
   downloadCsv(`Rekap_IGD_${$('sheetName').value.replace(/\s+/g,'_')}.csv`, lines);
   showToast('File CSV lengkap berhasil diunduh.', 'success');
 }
@@ -1994,7 +2802,7 @@ const setProgress = show => $('topProgress').classList.toggle('show', show);
 let toastTimer = null;
 function showToast(msg, type = 'info') {
   const el = $('toast');
-  el.innerHTML = `<i class="fa-solid ${type==='success'?'fa-circle-check':(type==='error'?'fa-circle-xmark':'fa-circle-info')}"></i> <span>${msg}</span>`;
+  el.innerHTML = `<i class="fa-solid ${type==='success'?'fa-circle-check':(type==='error'?'fa-circle-xmark':'fa-circle-info')}"></i> <span>${esc(msg)}</span>`;
   el.className = 'toast show ' + type;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
